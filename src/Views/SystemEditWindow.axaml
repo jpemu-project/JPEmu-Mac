@@ -1,0 +1,126 @@
+<ui:AppWindow x:Class="JPEmuRenamer.Views.SystemEditWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:JPEmuRenamer.Services"
+        xmlns:ui="using:JPEmuRenamer.Ui"
+        Title="{Binding [EditSystem], Source={x:Static s:Loc.Instance}}"
+        Width="680" Height="760" MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource DialogBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{DynamicResource UiFont}" FontSize="14" UseLayoutRounding="True">
+
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource FooterBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <DockPanel>
+                <Button x:Name="DeleteButton" DockPanel.Dock="Left" Click="OnDelete" Foreground="{DynamicResource ErrFgBrush}"
+                        Content="{Binding [Delete], Source={x:Static s:Loc.Instance}}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button IsCancel="True" Content="{Binding [Cancel], Source={x:Static s:Loc.Instance}}" Margin="0,0,10,0" MinWidth="100" />
+                    <Button IsDefault="True" Theme="{StaticResource AccentButton}" Click="OnOk" Content="{Binding [Ok], Source={x:Static s:Loc.Instance}}" MinWidth="120" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,8,24,20">
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [Preset], Source={x:Static s:Loc.Instance}}" />
+                <ComboBox x:Name="PresetBox" SelectionChanged="OnPresetChanged" />
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [Name], Source={x:Static s:Loc.Instance}}" />
+                <TextBox x:Name="NameBox" LostFocus="OnNameOrExtChanged" TextChanged="OnNameChanged" />
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [Icon], Source={x:Static s:Loc.Instance}}" />
+                <DockPanel>
+                    <Image x:Name="IconPreview" DockPanel.Dock="Left" Width="40" Height="40" Margin="0,0,10,0" />
+                    <ComboBox x:Name="IconBox" SelectionChanged="OnIconChanged" VerticalAlignment="Center" />
+                </DockPanel>
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [CustomIcon], Source={x:Static s:Loc.Instance}}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Click="OnBrowseIcon" Content="{Binding [Browse], Source={x:Static s:Loc.Instance}}" Margin="8,0,0,0" />
+                    <TextBox x:Name="CustomIconBox" />
+                </DockPanel>
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [DatFile], Source={x:Static s:Loc.Instance}}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Click="OnBrowseDat" Content="{Binding [Browse], Source={x:Static s:Loc.Instance}}" Margin="8,0,0,0" />
+                    <TextBox x:Name="DatBox" />
+                </DockPanel>
+                <ui:PortableMark Path="{Binding Text, ElementName=DatBox}" />
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [RomFolder], Source={x:Static s:Loc.Instance}}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Click="OnBrowseRom" Content="{Binding [Browse], Source={x:Static s:Loc.Instance}}" Margin="8,0,0,0" />
+                    <TextBox x:Name="RomBox" />
+                </DockPanel>
+                <ui:PortableMark Path="{Binding Text, ElementName=RomBox}" IsList="True" />
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [SystemOwnShotFolder], Source={x:Static s:Loc.Instance}}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Click="OnBrowseOwnShot" Content="{Binding [Browse], Source={x:Static s:Loc.Instance}}" Margin="8,0,0,0" />
+                    <TextBox x:Name="OwnShotBox" />
+                </DockPanel>
+                <ui:PortableMark Path="{Binding Text, ElementName=OwnShotBox}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Theme="{StaticResource Label}" Text="{Binding [Extensions], Source={x:Static s:Loc.Instance}}" />
+                        <TextBox x:Name="ExtBox" LostFocus="OnNameOrExtChanged" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Theme="{StaticResource Label}" Text="{Binding [HeaderMode], Source={x:Static s:Loc.Instance}}" />
+                        <ComboBox x:Name="HeaderBox" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- 文言の折り返しはテーマのチェックボックスの書式で行う（中に要素を入れると文字として表示されてしまう） -->
+                <CheckBox x:Name="DisplayOnlyCheck" Margin="0,14,0,0"
+                          Content="{Binding [DisplayRenameOnly], Source={x:Static s:Loc.Instance}}" />
+
+                <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,20,0,0" />
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [LaunchMode], Source={x:Static s:Loc.Instance}}" />
+                <ComboBox x:Name="LaunchModeBox" />
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [BuiltinCore], Source={x:Static s:Loc.Instance}}" />
+                <DockPanel>
+                    <Button x:Name="CoreDownloadButton" DockPanel.Dock="Right" Click="OnDownloadCore" Margin="8,0,0,0" MinWidth="130" />
+                    <ComboBox x:Name="CoreBox" SelectionChanged="OnCoreChanged" />
+                </DockPanel>
+                <TextBlock x:Name="CoreStatus" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" />
+                <Border x:Name="BiosPanel" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                        CornerRadius="{DynamicResource Radius8}" Padding="12,10" Margin="0,8,0,0" IsVisible="False">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button x:Name="OpenBiosButton" DockPanel.Dock="Right" Click="OnOpenBiosFolder" Margin="8,0,0,0"
+                                    Content="{Binding [OpenBiosFolder], Source={x:Static s:Loc.Instance}}" />
+                            <TextBlock x:Name="BiosTitle" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                        <TextBlock x:Name="BiosHint" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" />
+                        <StackPanel x:Name="BiosList" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+                <!-- インターネットにつなぐ（DS・ドリームキャスト・PSP） -->
+                <CheckBox x:Name="OnlineCheck" Margin="0,12,0,0" IsVisible="False" IsCheckedChanged="OnOnlineChanged"
+                          Content="{Binding [OnlineCheck], Source={x:Static s:Loc.Instance}}" />
+                <TextBlock x:Name="OnlineNote" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="24,4,0,0" TextWrapping="Wrap" IsVisible="False" />
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [EmulatorPath], Source={x:Static s:Loc.Instance}}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Click="OnBrowseExe" Content="{Binding [Browse], Source={x:Static s:Loc.Instance}}" Margin="8,0,0,0" />
+                    <TextBox x:Name="ExeBox" />
+                </DockPanel>
+                <ui:PortableMark Path="{Binding Text, ElementName=ExeBox}" />
+
+                <TextBlock Theme="{StaticResource Label}" Text="{Binding [EmulatorArgs], Source={x:Static s:Loc.Instance}}" />
+                <TextBox x:Name="ArgsBox" FontFamily="{DynamicResource MonoFont}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</ui:AppWindow>

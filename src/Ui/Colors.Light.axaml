@@ -1,0 +1,136 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ライト：青みのある淡い灰色に、水色から緑のアクセント
+         ソフトUI（ニューモーフィズム）：背景とパネルを同じ色にし、明るい影（左上）と暗い影（右下）で浮き上がり・へこみを表す。
+         キーは6つのテーマで揃える（Ui/Theme.xaml と Views/*.xaml が DynamicResource で参照する） -->
+
+    <!-- 地の色と、浮き上がり・へこみの影の色 -->
+    <Color x:Key="SoftBaseColor">#E4E9F0</Color>
+    <Color x:Key="SoftHiColor">#FFFFFF</Color>
+    <Color x:Key="SoftLoColor">#B8C2D0</Color>
+    <Color x:Key="AccentGlowColor">#22B8CF</Color>
+    <SolidColorBrush x:Key="BgBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="DialogBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="Panel2Brush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="Panel3Brush" Color="#DCE2EA" />
+    <SolidColorBrush x:Key="SegGroupBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="InputBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="FooterBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="HeaderRowBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ButtonBgBrush" Color="#E4E9F0" />
+    <!-- へこんだ面：左上が少し暗い -->
+    <LinearGradientBrush x:Key="SoftInsetBrush" StartPoint="0%,0%" EndPoint="70%,100%">
+        <GradientStop Color="#D3DAE4" Offset="0" /><GradientStop Color="#E4E9F0" Offset="0.45" />
+    </LinearGradientBrush>
+    <!-- へこんだ面のふち（左上が暗く、右下が明るい） -->
+    <LinearGradientBrush x:Key="SoftInsetEdgeBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#B8C2D0" Offset="0" /><GradientStop Color="#FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <!-- 浮き上がった小さな部品のふち（影を使わない軽い浮き上がり。左上が明るく、右下が暗い） -->
+    <LinearGradientBrush x:Key="SoftRaisedEdgeBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFFFFF" Offset="0" /><GradientStop Color="#B8C2D0" Offset="1" />
+    </LinearGradientBrush>
+    <!-- 影 -->
+    <BoxShadows x:Key="SoftShadowDark">3.54 3.54 14 0 #FFB8C2D0</BoxShadows>
+    <BoxShadows x:Key="SoftShadowLight">-3.54 -3.54 14 0 #FFFFFFFF</BoxShadows>
+    <BoxShadows x:Key="SoftShadowDarkSmall">2.12 2.12 8 0 #FFB8C2D0</BoxShadows>
+    <BoxShadows x:Key="SoftShadowLightSmall">-2.12 -2.12 8 0 #FFFFFFFF</BoxShadows>
+    <BoxShadows x:Key="AccentGlow">0 4.00 16 0 #8C22B8CF</BoxShadows>
+
+    <!-- 線と文字 -->
+    <SolidColorBrush x:Key="LineBrush" Color="#CDD4DE" />
+    <SolidColorBrush x:Key="Line2Brush" Color="#B8C1CD" />
+    <SolidColorBrush x:Key="HeaderLineBrush" Color="#CDD4DE" />
+    <SolidColorBrush x:Key="TextBrush" Color="#2E3A4C" />
+    <SolidColorBrush x:Key="SubBrush" Color="#4A5668" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#7A8699" />
+    <SolidColorBrush x:Key="DimBrush" Color="#8C97A8" />
+
+    <!-- アクセント（選んでいるもの・起動ボタン）：グラデーション -->
+    <LinearGradientBrush x:Key="AccentBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#22B8CF" Offset="0" /><GradientStop Color="#3DD6A0" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#3CC6DA" Offset="0" /><GradientStop Color="#58E0AE" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#22B8CF" />
+    <LinearGradientBrush x:Key="SegOnBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#22B8CF" Offset="0" /><GradientStop Color="#3DD6A0" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="SelectedRowBrush" Color="#D7E2EC" />
+    <SolidColorBrush x:Key="SystemSelectedBrush" Color="#E4E9F0" />
+
+    <!-- 状態バッジ -->
+    <SolidColorBrush x:Key="OkBgBrush" Color="#D2F2E5" />
+    <SolidColorBrush x:Key="OkFgBrush" Color="#1F8A63" />
+    <SolidColorBrush x:Key="WarnBgBrush" Color="#FBEFC9" />
+    <SolidColorBrush x:Key="WarnFgBrush" Color="#9A6A06" />
+    <SolidColorBrush x:Key="ErrBgBrush" Color="#F8DADA" />
+    <SolidColorBrush x:Key="ErrFgBrush" Color="#B42323" />
+    <!-- 一覧の左の小さな印（シックでは紙の上なので濃い色にする） -->
+    <SolidColorBrush x:Key="ListOkFgBrush" Color="#1F8A63" />
+    <SolidColorBrush x:Key="ListWarnFgBrush" Color="#9A6A06" />
+    <SolidColorBrush x:Key="ListErrFgBrush" Color="#B42323" />
+
+    <!-- 機種アイコン：地の色で小さく浮き上がる -->
+    <CornerRadius x:Key="SystemIconRadius">14</CornerRadius>
+    <SolidColorBrush x:Key="SystemIconBgBrush" Color="#E4E9F0" />
+
+    <!-- テレビ風プレビュー：地の色で浮き上がった枠に、へこんだ画面を埋め込む -->
+    <SolidColorBrush x:Key="TvBezelBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="TvBezelBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TvBandBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TvBandLineBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TvLedOffBrush" Color="#B8C2D0" />
+    <SolidColorBrush x:Key="TvLogoBrush" Color="#7A8699" />
+    <SolidColorBrush x:Key="TvSaveBgBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="TvSaveBorderBrush" Color="#B8C1CD" />
+
+    <!-- 素材感のある4テーマ（アクア・メタル・ピンク・シック）用のキー。このテーマでは今までどおりの平らな見た目にする -->
+    <SolidColorBrush x:Key="WindowTextureBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="WindowDecorBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="WindowSheenBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="HeaderBarBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="HeaderBarEdgeBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CardBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="CardEdgeBrush" Color="Transparent" />
+    <x:Double x:Key="CardShadowOpacity">1</x:Double>
+    <x:Double x:Key="AccentDisabledOpacity">0.45</x:Double>
+    <x:Double x:Key="ButtonShadowOpacity">1</x:Double>
+    <SolidColorBrush x:Key="ButtonEdgeBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="WellBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="ListWellBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="ListTextBrush" Color="#2E3A4C" />
+    <SolidColorBrush x:Key="ListSubBrush" Color="#4A5668" />
+    <SolidColorBrush x:Key="ListMutedBrush" Color="#7A8699" />
+    <SolidColorBrush x:Key="ListDimBrush" Color="#8C97A8" />
+    <!-- 一覧の評価の星（付けた星の色） -->
+    <SolidColorBrush x:Key="RatingStarBrush" Color="#1BB3B0" />
+    <SolidColorBrush x:Key="ListLineBrush" Color="#CDD4DE" />
+    <SolidColorBrush x:Key="ListHeaderLineBrush" Color="#CDD4DE" />
+    <SolidColorBrush x:Key="ListHoverBrush" Color="#DCE2EA" />
+    <SolidColorBrush x:Key="GameRowSelBrush" Color="#E4E9F0" />
+    <SolidColorBrush x:Key="GameRowSelEdgeBrush" Color="Transparent" />
+    <LinearGradientBrush x:Key="SystemSelBrush" StartPoint="0%,0%" EndPoint="70%,100%">
+        <GradientStop Color="#D3DAE4" Offset="0" /><GradientStop Color="#E4E9F0" Offset="0.45" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SystemSelEdgeBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#B8C2D0" Offset="0" /><GradientStop Color="#FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="White" />
+    <SolidColorBrush x:Key="AccentGlossBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="AccentEdgeBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="AccentRingBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="AccentRingEdgeBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TvWellBrush" Color="#E4E9F0" />
+
+    <!-- 選んだ行の文字（クラシックでは紺の上なので白） -->
+    <SolidColorBrush x:Key="GameRowSelTextBrush" Color="#2E3A4C" />
+    <SolidColorBrush x:Key="SelectedRowTextBrush" Color="#2E3A4C" />
+    <SolidColorBrush x:Key="SystemSelTextBrush" Color="#2E3A4C" />
+    <!-- 角の丸み（Theme.xaml と画面が DynamicResource RadiusN で使う。クラシックでは四角くする） -->
+    <CornerRadius x:Key="Radius2">2</CornerRadius><CornerRadius x:Key="Radius4">4</CornerRadius><CornerRadius x:Key="Radius5">5</CornerRadius><CornerRadius x:Key="Radius6">6</CornerRadius><CornerRadius x:Key="Radius8">8</CornerRadius><CornerRadius x:Key="Radius9">9</CornerRadius><CornerRadius x:Key="Radius10">10</CornerRadius><CornerRadius x:Key="Radius11">11</CornerRadius><CornerRadius x:Key="Radius12">12</CornerRadius><CornerRadius x:Key="Radius14">14</CornerRadius><CornerRadius x:Key="Radius16">16</CornerRadius><CornerRadius x:Key="Radius18">18</CornerRadius><CornerRadius x:Key="Radius20">20</CornerRadius><CornerRadius x:Key="Radius22">22</CornerRadius><CornerRadius x:Key="Radius24">24</CornerRadius><CornerRadius x:Key="Radius28">28</CornerRadius>
+
+</ResourceDictionary>

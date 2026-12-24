@@ -1,0 +1,171 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- アクア：水の中。空色のグラデーションに水面のゆらぎと泡を重ね、パネルは半透明の白いガラス、
+         選んでいるもの・起動ボタンは上半分に白い反射が入った青いジェルにする。
+         キーは6つのテーマで揃える（Ui/Theme.xaml と Views/*.xaml が DynamicResource で参照する） -->
+
+    <!-- 地の色と、浮き上がり・へこみの影の色 -->
+    <Color x:Key="SoftBaseColor">#A9DAF6</Color>
+    <Color x:Key="SoftHiColor">#E6FFFFFF</Color>
+    <Color x:Key="SoftLoColor">#5E9CC6</Color>
+    <Color x:Key="AccentGlowColor">#1B8EF0</Color>
+    <LinearGradientBrush x:Key="BgBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#BFE4FB" Offset="0" /><GradientStop Color="#8FCDF3" Offset="0.55" /><GradientStop Color="#6AB7EA" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="DialogBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#DDF2FD" Offset="0" /><GradientStop Color="#B5E0F8" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PanelBrush" Color="#CDEBFB" />
+    <SolidColorBrush x:Key="Panel2Brush" Color="#CDEBFB" />
+    <SolidColorBrush x:Key="Panel3Brush" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="SegGroupBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="InputBrush" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="FooterBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="HeaderRowBrush" Color="Transparent" />
+    <!-- ふつうのボタン：白いガラス -->
+    <LinearGradientBrush x:Key="ButtonBgBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#C8FFFFFF" Offset="0" /><GradientStop Color="#8CFFFFFF" Offset="0.5" /><GradientStop Color="#A6D2EEFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ButtonEdgeBrush" Color="#F2FFFFFF" />
+    <x:Double x:Key="ButtonShadowOpacity">0.55</x:Double>
+    <!-- へこんだ面（入力欄・切り替えの溝）：上が少し暗い水色のガラス -->
+    <LinearGradientBrush x:Key="SoftInsetBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#4D2C78B4" Offset="0" /><GradientStop Color="#66FFFFFF" Offset="0.45" /><GradientStop Color="#8CFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SoftInsetEdgeBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#8C1F5F8F" Offset="0" /><GradientStop Color="#FFFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SoftRaisedEdgeBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#FFFFFFFF" Offset="0" /><GradientStop Color="#8C5E9CC6" Offset="1" />
+    </LinearGradientBrush>
+    <!-- 影：水の中なので、青みのやわらかい影 -->
+    <BoxShadows x:Key="SoftShadowDark">2.50 4.33 16 0 #591D5F8F</BoxShadows>
+    <BoxShadows x:Key="SoftShadowLight">-2.12 -2.12 10 0 #80FFFFFF</BoxShadows>
+    <BoxShadows x:Key="SoftShadowDarkSmall">0.86 2.35 6 0 #591D5F8F</BoxShadows>
+    <BoxShadows x:Key="SoftShadowLightSmall">-0.71 -0.71 3 0 #99FFFFFF</BoxShadows>
+    <BoxShadows x:Key="AccentGlow">0 3.00 7 0 #6600468C</BoxShadows>
+
+    <!-- 地に重ねる模様：水面のゆらぎ・泡・左上からの光 -->
+    <ImageBrush x:Key="WindowTextureBrush" Source="avares://JPEmuMac/Assets/Themes/aqua-caustics.png"
+                TileMode="Tile" DestinationRect="0,0,256,256" Opacity="0.75" />
+    <ImageBrush x:Key="WindowDecorBrush" Source="avares://JPEmuMac/Assets/Themes/aqua-bubbles.png"
+                TileMode="Tile" DestinationRect="0,0,512,512" Opacity="0.9" />
+    <RadialGradientBrush x:Key="WindowSheenBrush" Center="20%,0%" GradientOrigin="20%,0%" RadiusX="110%" RadiusY="75%">
+        <GradientStop Color="#C8FFFFFF" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="0.65" />
+    </RadialGradientBrush>
+    <!-- 上の帯（ロゴ・切り替え・検索の段） -->
+    <LinearGradientBrush x:Key="HeaderBarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#B3FFFFFF" Offset="0" /><GradientStop Color="#4DFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="HeaderBarEdgeBrush" Color="#CCFFFFFF" />
+
+    <!-- パネル：半透明の白いガラス。下側がうっすら水色 -->
+    <LinearGradientBrush x:Key="CardBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#59FFFFFF" Offset="0" /><GradientStop Color="#33FFFFFF" Offset="0.6" /><GradientStop Color="#4D9ED8FF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="CardEdgeBrush" Color="#D9FFFFFF" />
+    <x:Double x:Key="CardShadowOpacity">0</x:Double>
+    <!-- 水の模様の上でも、まだ押せない起動ボタンの文字が読めるように -->
+    <x:Double x:Key="AccentDisabledOpacity">0.72</x:Double>
+    <!-- へこんだ面（一覧・情報）：文字を読みやすくするため、白を濃くしたガラス -->
+    <LinearGradientBrush x:Key="WellBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#A6FFFFFF" Offset="0" /><GradientStop Color="#99F4FBFF" Offset="0.7" /><GradientStop Color="#A6D8F0FF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ListWellBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#B3FFFFFF" Offset="0" /><GradientStop Color="#A6F4FBFF" Offset="0.7" /><GradientStop Color="#B3D8F0FF" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- 線と文字 -->
+    <SolidColorBrush x:Key="LineBrush" Color="#4D2A7FB5" />
+    <SolidColorBrush x:Key="Line2Brush" Color="#802A7FB5" />
+    <SolidColorBrush x:Key="HeaderLineBrush" Color="#662A7FB5" />
+    <SolidColorBrush x:Key="TextBrush" Color="#06304A" />
+    <SolidColorBrush x:Key="SubBrush" Color="#164E6E" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#1D4F6E" />
+    <SolidColorBrush x:Key="DimBrush" Color="#5A87A2" />
+    <SolidColorBrush x:Key="ListTextBrush" Color="#06304A" />
+    <SolidColorBrush x:Key="ListSubBrush" Color="#164E6E" />
+    <SolidColorBrush x:Key="ListMutedBrush" Color="#2F6383" />
+    <SolidColorBrush x:Key="ListDimBrush" Color="#5A87A2" />
+    <!-- 一覧の評価の星（付けた星の色） -->
+    <SolidColorBrush x:Key="RatingStarBrush" Color="#2E9BF0" />
+    <SolidColorBrush x:Key="ListLineBrush" Color="#4D2A7FB5" />
+    <SolidColorBrush x:Key="ListHeaderLineBrush" Color="#662A7FB5" />
+    <SolidColorBrush x:Key="ListHoverBrush" Color="#66FFFFFF" />
+
+    <!-- アクセント（選んでいるもの・起動ボタン）：青いジェル。真ん中で色が切り替わり、上半分に白い反射 -->
+    <LinearGradientBrush x:Key="AccentBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#9FDBFF" Offset="0" /><GradientStop Color="#4FB2F7" Offset="0.45" /><GradientStop Color="#1784E6" Offset="0.5" />
+        <GradientStop Color="#2FA4F7" Offset="0.85" /><GradientStop Color="#8AD8FF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentHoverBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#B8E5FF" Offset="0" /><GradientStop Color="#6CC3FF" Offset="0.45" /><GradientStop Color="#2797F2" Offset="0.5" />
+        <GradientStop Color="#4AB8FF" Offset="0.85" /><GradientStop Color="#A6E3FF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SegOnBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#9FDBFF" Offset="0" /><GradientStop Color="#4FB2F7" Offset="0.45" /><GradientStop Color="#1784E6" Offset="0.5" />
+        <GradientStop Color="#2FA4F7" Offset="0.85" /><GradientStop Color="#8AD8FF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentGlossBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#E6FFFFFF" Offset="0" /><GradientStop Color="#1AFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AccentEdgeBrush" Color="#990A5AAA" />
+    <SolidColorBrush x:Key="AccentRingBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="AccentRingEdgeBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="White" />
+    <!-- ジェルの上の白い文字：下に濃い青の影を落として読みやすくする -->
+    <DropShadowDirectionEffect x:Key="AccentTextEffect" Color="#003366" Direction="270" ShadowDepth="1" BlurRadius="2" Opacity="0.75" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#0B6FC4" />
+    <!-- 水玉の色（機種アイコン） -->
+    <Color x:Key="OrbFromColor">#1784E6</Color>
+    <Color x:Key="OrbToColor">#5CC6FF</Color>
+    <SolidColorBrush x:Key="SelectedRowBrush" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="SystemSelectedBrush" Color="#B3FFFFFF" />
+    <!-- 選んでいる行・機種：白の濃いガラスに、青い光の縁 -->
+    <LinearGradientBrush x:Key="GameRowSelBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#F2FFFFFF" Offset="0" /><GradientStop Color="#D9E6F6FF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="GameRowSelEdgeBrush" Color="#B33CAAFF" />
+    <LinearGradientBrush x:Key="SystemSelBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#CCFFFFFF" Offset="0" /><GradientStop Color="#A6DDF1FF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="SystemSelEdgeBrush" Color="#B33CAAFF" />
+
+    <!-- 状態バッジ -->
+    <SolidColorBrush x:Key="OkBgBrush" Color="#D2F0E2" />
+    <SolidColorBrush x:Key="OkFgBrush" Color="#13804A" />
+    <SolidColorBrush x:Key="WarnBgBrush" Color="#FBEFC9" />
+    <SolidColorBrush x:Key="WarnFgBrush" Color="#9A5B05" />
+    <SolidColorBrush x:Key="ErrBgBrush" Color="#F8DADA" />
+    <SolidColorBrush x:Key="ErrFgBrush" Color="#B91C1C" />
+    <!-- 一覧の左の小さな印（シックでは紙の上なので濃い色にする） -->
+    <SolidColorBrush x:Key="ListOkFgBrush" Color="#13804A" />
+    <SolidColorBrush x:Key="ListWarnFgBrush" Color="#9A5B05" />
+    <SolidColorBrush x:Key="ListErrFgBrush" Color="#B91C1C" />
+
+    <!-- 機種アイコン（自作アイコンの台） -->
+    <CornerRadius x:Key="SystemIconRadius">14</CornerRadius>
+    <SolidColorBrush x:Key="SystemIconBgBrush" Color="#99FFFFFF" />
+
+    <!-- テレビ風プレビュー：白いガラスの枠 -->
+    <LinearGradientBrush x:Key="TvBezelBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#D9FFFFFF" Offset="0" /><GradientStop Color="#80BEE6FF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TvBezelBorderBrush" Color="#F2FFFFFF" />
+    <SolidColorBrush x:Key="TvWellBrush" Color="#4D2C78B4" />
+    <SolidColorBrush x:Key="TvBandBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TvBandLineBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TvLedOffBrush" Color="#7FB2D4" />
+    <SolidColorBrush x:Key="TvLogoBrush" Color="#2F6383" />
+    <SolidColorBrush x:Key="TvSaveBgBrush" Color="#99FFFFFF" />
+    <SolidColorBrush x:Key="TvSaveBorderBrush" Color="#7FB2D4" />
+
+    <!-- 選んだ行の文字（クラシックでは紺の上なので白） -->
+    <SolidColorBrush x:Key="GameRowSelTextBrush" Color="#06304A" />
+    <SolidColorBrush x:Key="SelectedRowTextBrush" Color="#06304A" />
+    <SolidColorBrush x:Key="SystemSelTextBrush" Color="#06304A" />
+    <!-- 角の丸み（Theme.xaml と画面が DynamicResource RadiusN で使う。クラシックでは四角くする） -->
+    <CornerRadius x:Key="Radius2">2</CornerRadius><CornerRadius x:Key="Radius4">4</CornerRadius><CornerRadius x:Key="Radius5">5</CornerRadius><CornerRadius x:Key="Radius6">6</CornerRadius><CornerRadius x:Key="Radius8">8</CornerRadius><CornerRadius x:Key="Radius9">9</CornerRadius><CornerRadius x:Key="Radius10">10</CornerRadius><CornerRadius x:Key="Radius11">11</CornerRadius><CornerRadius x:Key="Radius12">12</CornerRadius><CornerRadius x:Key="Radius14">14</CornerRadius><CornerRadius x:Key="Radius16">16</CornerRadius><CornerRadius x:Key="Radius18">18</CornerRadius><CornerRadius x:Key="Radius20">20</CornerRadius><CornerRadius x:Key="Radius22">22</CornerRadius><CornerRadius x:Key="Radius24">24</CornerRadius><CornerRadius x:Key="Radius28">28</CornerRadius>
+
+</ResourceDictionary>

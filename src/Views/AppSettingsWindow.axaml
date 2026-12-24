@@ -1,0 +1,128 @@
+<ui:AppWindow x:Class="JPEmuRenamer.Views.AppSettingsWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:JPEmuRenamer.Services"
+        xmlns:ui="using:JPEmuRenamer.Ui"
+        Title="{Binding [AppSettings], Source={x:Static s:Loc.Instance}}"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource DialogBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{DynamicResource UiFont}" FontSize="14" UseLayoutRounding="True">
+
+
+    <!-- 画面が低いときも「閉じる」が隠れないよう、閉じるボタンは下に固定し、ほかの項目はスクロールできるようにする（#25） -->
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="24,12,24,20">
+            <Button DockPanel.Dock="Right" IsCancel="True" IsDefault="True" MinWidth="110"
+                    Content="{Binding [Close], Source={x:Static s:Loc.Instance}}" Click="OnClose" />
+            <!-- 公式サイトの案内（新しい版や使い方のお知らせはサイトに載せる） -->
+            <WrapPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock FontSize="12.5" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center">
+                    <Run Text="{Binding [OfficialSite], Source={x:Static s:Loc.Instance}, Mode=OneWay}" /><Run Text="：" />
+                </TextBlock>
+                <Button Theme="{StaticResource LinkButton}" FontSize="12.5" Click="OnOfficialSite" Content="https://jpemu-project.github.io/" />
+            </WrapPanel>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,8,24,4">
+        <TextBlock Theme="{StaticResource Label}" Text="{Binding [LanguageLabel], Source={x:Static s:Loc.Instance}}" />
+        <ComboBox x:Name="LanguageBox" SelectionChanged="OnLanguageChanged" />
+
+        <TextBlock Theme="{StaticResource Label}" Text="{Binding [ThemeLabel], Source={x:Static s:Loc.Instance}}" />
+        <Border Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
+            <!-- テーマが増えても収まるよう、幅が足りなければ折り返す -->
+            <WrapPanel>
+                <RadioButton x:Name="ThemeLightRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                             Content="{Binding [ThemeLight], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeDarkRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                             Content="{Binding [ThemeDark], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeAquaRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                             Content="{Binding [ThemeAqua], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeMetalRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                             Content="{Binding [ThemeMetal], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemePinkRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                             Content="{Binding [ThemePink], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeChicRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                             Content="{Binding [ThemeChic], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeClassicRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                             Content="{Binding [ThemeClassic], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
+            </WrapPanel>
+        </Border>
+
+        <DockPanel>
+            <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="0,0,0,2" Padding="10,2" MinHeight="26" FontSize="12" Click="OnResetScale"
+                    Content="{Binding [ResetToDefault], Source={x:Static s:Loc.Instance}}" />
+            <TextBlock Theme="{StaticResource Label}">
+                <Run Text="{Binding [UiScale], Source={x:Static s:Loc.Instance}, Mode=OneWay}" />
+                <Run Text="：" />
+                <Run Text="{Binding UiScale, StringFormat={}{0:P0}, Mode=OneWay}" Foreground="{DynamicResource TextBrush}" />
+            </TextBlock>
+        </DockPanel>
+        <Slider Minimum="0.75" Maximum="2" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                Value="{Binding UiScale, Mode=TwoWay}" />
+        <TextBlock Text="{Binding [ScaleHint], Source={x:Static s:Loc.Instance}}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,4,0,0" />
+
+        <DockPanel>
+            <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="0,0,0,2" Padding="10,2" MinHeight="26" FontSize="12" Click="OnResetFontSize"
+                    Content="{Binding [ResetToDefault], Source={x:Static s:Loc.Instance}}" />
+            <TextBlock Theme="{StaticResource Label}">
+                <Run Text="{Binding [FontSizeLabel], Source={x:Static s:Loc.Instance}, Mode=OneWay}" />
+                <Run Text="：" />
+                <Run Text="{Binding FontSize, StringFormat={}{0:0}px, Mode=OneWay}" Foreground="{DynamicResource TextBrush}" />
+            </TextBlock>
+        </DockPanel>
+        <Slider Minimum="11" Maximum="28" TickFrequency="1" IsSnapToTickEnabled="True"
+                Value="{Binding FontSize, Mode=TwoWay}" />
+
+        <CheckBox x:Name="InsideZipCheck" Margin="0,20,0,0" IsCheckedChanged="OnOptionChanged"
+                  Content="{Binding [RenameInsideZip], Source={x:Static s:Loc.Instance}}" />
+        <CheckBox x:Name="SubfolderCheck" Margin="0,10,0,0" IsCheckedChanged="OnOptionChanged"
+                  Content="{Binding [ScanSubfolders], Source={x:Static s:Loc.Instance}}" />
+        <CheckBox x:Name="HideExtCheck" Margin="0,10,0,0" IsCheckedChanged="OnOptionChanged"
+                  Content="{Binding [HideExtensions], Source={x:Static s:Loc.Instance}}" />
+        <CheckBox x:Name="ShowFlagsCheck" Margin="0,10,0,0" IsCheckedChanged="OnOptionChanged"
+                  Content="{Binding [ShowFlags], Source={x:Static s:Loc.Instance}}" />
+
+        <!-- 持ち運びの基準フォルダ（USB メモリに丸ごとコピーして使うとき） -->
+        <StackPanel x:Name="PortableRootPanel">
+        <TextBlock Theme="{StaticResource Label}" Margin="0,22,0,6" Text="{Binding [PortableRoot], Source={x:Static s:Loc.Instance}}" />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,4" MinHeight="34" Click="OnClearPortableRoot"
+                    Content="{Binding [ClearFolder], Source={x:Static s:Loc.Instance}}" />
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,4" MinHeight="34" Click="OnBrowsePortableRoot"
+                    Content="{Binding [Browse], Source={x:Static s:Loc.Instance}}" />
+            <TextBox x:Name="PortableRootBox" IsReadOnly="True" />
+        </DockPanel>
+        <TextBlock Text="{Binding [PortableRootHint], Source={x:Static s:Loc.Instance}}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <TextBlock Theme="{StaticResource Label}" Margin="0,22,0,6" Text="{Binding [PreviewSection], Source={x:Static s:Loc.Instance}}" />
+        <CheckBox x:Name="PreviewCheck" IsCheckedChanged="OnOptionChanged"
+                  Content="{Binding [PreviewEnabled], Source={x:Static s:Loc.Instance}}" />
+        <StackPanel x:Name="PreviewOptionsPanel" Margin="0,6,0,0" />
+
+        <!-- 自分で撮ったスクリーンショット -->
+        <TextBlock Theme="{StaticResource Label}" Margin="0,14,0,6" Text="{Binding [OwnShotFolder], Source={x:Static s:Loc.Instance}}" />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,4" MinHeight="34" Click="OnClearOwnShotFolder"
+                    Content="{Binding [ClearFolder], Source={x:Static s:Loc.Instance}}" />
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,4" MinHeight="34" Click="OnBrowseOwnShotFolder"
+                    Content="{Binding [Browse], Source={x:Static s:Loc.Instance}}" />
+            <TextBox x:Name="OwnShotFolderBox" IsReadOnly="True" />
+        </DockPanel>
+        <ui:PortableMark Path="{Binding Text, ElementName=OwnShotFolderBox}" />
+        <TextBlock Text="{Binding [OwnShotFolderHint], Source={x:Static s:Loc.Instance}}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
+        <CheckBox x:Name="PreferOwnShotCheck" Margin="0,10,0,0" IsCheckedChanged="OnOptionChanged"
+                  Content="{Binding [PreferOwnShot], Source={x:Static s:Loc.Instance}}" />
+
+        <!-- 長い訳文でも見切れないよう、横に並べず全幅で縦に積む -->
+        <Button Margin="0,22,0,0" Click="OnPlaySettings" Padding="12,8"
+                Content="{Binding [OpenPlaySettingsGlobal], Source={x:Static s:Loc.Instance}}" />
+        <Button Margin="0,8,0,0" Click="OnBulkCores" Padding="12,8"
+                Content="{Binding [OpenBulkCores], Source={x:Static s:Loc.Instance}}" />
+        <Button Margin="0,8,0,0" Click="OnBulkThumbnails" Padding="12,8"
+                Content="{Binding [ThumbBatchButton], Source={x:Static s:Loc.Instance}}" />
+    </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</ui:AppWindow>

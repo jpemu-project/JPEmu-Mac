@@ -1,0 +1,28 @@
+<Application x:Class="JPEmuRenamer.App" Name="JPEmu Renamer"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:JPEmuRenamer.Ui">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- 先頭は色。ThemeManager が実行中に差し替える -->
+                <ResourceInclude Source="/Ui/Colors.Light.axaml" />
+                <ResourceInclude Source="/Ui/Theme.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <ui:EqualsConverter x:Key="Equals" />
+            <ui:StarOnConverter x:Key="StarOn" />
+        </ResourceDictionary>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme />
+        <Style Selector="ProgressBar">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource Panel3Brush}" />
+            <Setter Property="MinHeight" Value="4" />
+        </Style>
+        <Style Selector="SelectableTextBlock">
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="SelectionForegroundBrush" Value="{DynamicResource AccentForegroundBrush}" />
+        </Style>
+    </Application.Styles>
+</Application>

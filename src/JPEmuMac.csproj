@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>JPEmuMac</AssemblyName>
+    <RootNamespace>JPEmuRenamer</RootNamespace>
+    <Product>JPEmu Renamer</Product>
+    <Version>2.0.5</Version>
+    <Copyright>JPEmu Renamer contributors / GPL-3.0-or-later</Copyright>
+    <!-- win-x64 は、開発用の PC で動きを確かめるため。配るのは osx-arm64 だけ -->
+    <RuntimeIdentifiers>osx-arm64;win-x64</RuntimeIdentifiers>
+    <SatelliteResourceLanguages>ja</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon Condition="'$(RuntimeIdentifier)' != 'osx-arm64'">Assets\app.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">
+    <SelfContained>true</SelfContained>
+    <RuntimeFrameworkVersion>8.0.34</RuntimeFrameworkVersion>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != 'osx-arm64'">
+    <SelfContained>false</SelfContained>
+    <DefineConstants>$(DefineConstants);DEVTOOLS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Native" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Win32" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Skia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <!-- Avalonia が組み立てのときに使用状況を外へ送る仕組みは、入れない -->
+    <PackageReference Include="Avalonia.BuildServices" Version="11.3.2" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
+    <PackageReference Include="System.IO.Hashing" Version="8.0.0" />
+    <PackageReference Include="Ultz.Native.SDL" Version="2.30.8" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\app.ico;Assets\logo.png;Assets\Fonts\GreatVibes-Regular.ttf;Assets\Themes\*.png" />
+    <EmbeddedResource Include="Emulation\CoreInfo.json" LogicalName="JPEmuRenamer.Emulation.CoreInfo.json" />
+    <EmbeddedResource Include="Emulation\BiosHashes.txt" LogicalName="JPEmuRenamer.Emulation.BiosHashes.txt" />
+    <InternalsVisibleTo Include="JPEmuRenamer.Tests" />
+  </ItemGroup>
+  <!-- Mac 用の起動ファイルの元も、.NET 本体と同じ版にそろえる -->
+  <Target Name="UseSameHost" BeforeTargets="ProcessFrameworkReferences" Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">
+    <ItemGroup>
+      <KnownAppHostPack Condition="'%(KnownAppHostPack.TargetFramework)' == 'net8.0'" AppHostPackVersion="8.0.34" />
+    </ItemGroup>
+  </Target>
+</Project>

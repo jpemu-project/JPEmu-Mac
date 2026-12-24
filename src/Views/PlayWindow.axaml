@@ -1,0 +1,57 @@
+<ui:AppWindow x:Class="JPEmuRenamer.Views.PlayWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:ui="using:JPEmuRenamer.Ui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="JPEmu Renamer" Width="800" Height="640" MinWidth="320" MinHeight="240"
+        Background="Black" Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource UiFont}"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        Closing="OnClosing" Closed="OnClosed" SizeChanged="OnSizeChanged" Deactivated="OnDeactivated" PositionChanged="OnLocationChanged">
+    <Grid x:Name="Root" Background="Black" PointerMoved="OnPointerMove" PointerPressed="OnPointerDown"
+          PointerReleased="OnPointerUp" PointerExited="OnPointerMove" PointerCaptureLost="OnPointerLost">
+        <ui:GameScreen x:Name="Screen" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+        <!-- 読み込み中・エラー -->
+        <StackPanel x:Name="StatusPanel" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
+            <TextBlock x:Name="StatusText" Foreground="{DynamicResource SubBrush}" FontSize="16" TextWrapping="Wrap" TextAlignment="Center" />
+            <Button x:Name="StatusClose" Margin="0,18,0,0" HorizontalAlignment="Center" MinWidth="120" IsVisible="False" Click="OnStatusClose" />
+        </StackPanel>
+
+        <!-- 画面上のメッセージ -->
+        <Border x:Name="OsdBorder" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Padding="12,6"
+                Background="#C0101318" CornerRadius="{DynamicResource Radius8}" IsVisible="False" IsHitTestVisible="False">
+            <TextBlock x:Name="OsdText" Foreground="White" FontSize="15" />
+        </Border>
+
+        <!-- プレイ中のメニュー -->
+        <Grid x:Name="MenuLayer" Background="#8C000000" IsVisible="False">
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="360" Padding="8,14"
+                    Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="{DynamicResource Radius14}">
+                <StackPanel>
+                    <TextBlock x:Name="MenuTitle" FontSize="18" FontWeight="SemiBold" Margin="16,2,16,4" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                    <TextBlock x:Name="MenuSub" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="16,0,16,10" />
+                    <ListBox x:Name="MenuList" FontSize="15" PointerReleased="OnMenuMouseUp">
+                        <ListBox.ItemContainerTheme>
+                            <ControlTheme TargetType="ListBoxItem">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                <Setter Property="Template">
+                                    <ControlTemplate>
+                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Radius8}" Padding="16,9" Margin="6,1">
+                                            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter>
+                                <Style Selector="^:pointerover /template/ Border#Bd"><Setter Property="Background" Value="{DynamicResource Panel3Brush}" /></Style>
+                                <Style Selector="^:selected">
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}" />
+                                    <Style Selector="^ /template/ Border#Bd"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /></Style>
+                                </Style>
+                            </ControlTheme>
+                        </ListBox.ItemContainerTheme>
+                    </ListBox>
+                    <TextBlock x:Name="MenuHint" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="16,10,16,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</ui:AppWindow>

@@ -1,0 +1,183 @@
+// JPEmu Renamer - SPDX-License-Identifier: GPL-3.0-or-later
+using JPEmuRenamer.ViewModels;
+using JPEmuRenamer.Views;
+#if DEVTOOLS
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using JPEmuRenamer.Emulation;
+using JPEmuRenamer.Services;
+using JPEmuRenamer.Ui;
+#endif
+
+namespace JPEmuRenamer.Platform;
+
+/// <summary>
+/// 開発のときの動作確認。環境変数 JPEMU_DEV に書いた手順（; 区切り）を順に行い、画面を画像に保存する。
+/// 配るもの（osx-arm64）には入れない
+/// </summary>
+internal static class DevTools
+{
+#if !DEVTOOLS
+    public static bool Start(MainViewModel vm, MainWindow window) => false;
+#else
+    public static bool OffScreen { get; } = Environment.GetEnvironmentVariable("JPEMU_DEV") is { Length: > 0 };
+
+    public static bool Start(MainViewModel vm, MainWindow window)
+    {
+        if (Environment.GetEnvironmentVariable("JPEMU_DEV") is not { Length: > 0 } script) return false;
+        // 作業のじゃまにならないよう、画面の外に開く
+        window.Position = new PixelPoint(-6000, 100);
+        _ = Run(vm, window, script);
+        return true;
+    }
+
+    private static readonly string Out = Environment.GetEnvironmentVariable("JPEMU_DEV_OUT") ?? ".";
+
+    private static async Task Run(MainViewModel vm, MainWindow window, string script)
+    {
+        try
+        {
+            await Task.Delay(1500);
+            foreach (var step in script.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var a = step.Split('=', 2);
+                var arg = a.Length > 1 ? a[1] : "";
+                AppLog.Write("dev: " + step);
+                await Step(vm, window, a[0], arg);
+            }
+        }
+        catch (Exception ex) { AppLog.Write("dev FAILED: " + ex); }
+        foreach (var w in App.Windows.Where(w => w != window).ToList()) w.Close();
+        await Task.Delay(300);
+        window.Close();
+    }
+
+    private static async Task Step(MainViewModel vm, MainWindow window, string name, string arg)
+    {
+        var top = App.Windows.LastOrDefault(w => w.IsVisible) ?? window;
+        switch (name)
+        {
+            case "wait": await Task.Delay(int.Parse(arg)); break;
+            case "lang": Loc.Instance.Language = arg; await Task.Delay(250); break;
+            case "theme": ThemeManager.Apply(arg); await Task.Delay(150); break;
+            case "size": { var v = arg.Split('x'); top.Width = double.Parse(v[0]); top.Height = double.Parse(v[1]); await Task.Delay(300); break; }
+            case "manage": vm.IsManageMode = arg != "0"; await Task.Delay(400); break;
+            case "system": vm.SelectedSystem = vm.Systems[int.Parse(arg)]; await Task.Delay(1500); break;
+            case "select": vm.SelectedItem = vm.ItemsView.FirstOrDefault(i => i.Rom != null && (arg == "" || i.Title.Contains(arg))) ?? vm.ItemsView.First(); await Task.Delay(300); break;
+            case "launch": Dispatcher.UIThread.Post(() => vm.LaunchCommand.Execute(null)); await Task.Delay(2500); break;
+            case "shot": Shot(top, arg); break;
+            case "mainshot": Shot(window, arg); break;
+            case "close": top.Close(); await Task.Delay(500); break;
+            case "clip": Clip(top, arg); break;
+            case "open":
+                Dispatcher.UIThread.Post(() => Open(vm, window, arg));
+                await Task.Delay(900);
+                break;
+            case "key":
+            {
+                foreach (var k in arg.Split(','))
+                {
+                    var key = Enum.Parse<Avalonia.Input.Key>(k);
+                    top.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = key, Source = top });
+                    await Task.Delay(80);
+                    top.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyUpEvent, Key = key, Source = top });
+                    await Task.Delay(120);
+                }
+                break;
+            }
+            case "tab":
+                foreach (var t in top.GetVisualDescendants().OfType<TabControl>().Take(1)) t.SelectedIndex = int.Parse(arg);
+                await Task.Delay(400);
+                break;
+            case "dumplog": break;
+            default: throw new ArgumentException(name);
+        }
+    }
+
+    private static void Open(MainViewModel vm, MainWindow window, string what)
+    {
+        var sys = vm.SelectedSystem!.Config;
+        switch (what)
+        {
+            case "settings": new AppSettingsWindow(vm) { ParentWindow = window }.ShowDialog(); break;
+            case "system": new SystemEditWindow(sys) { ParentWindow = window }.ShowDialog(); break;
+            case "newsystem": new SystemEditWindow(null) { ParentWindow = window }.ShowDialog(); break;
+            case "help": new HelpWindow("Play").Show(window); break;
+            case "help2": new HelpWindow("Manage").Show(window); break;
+            case "play": new PlaySettingsWindow(new PlayContext(vm.Settings, sys, vm.SelectedItem?.Rom?.Crc.ToString("X8"), vm.SelectedItem?.Title ?? "", vm.Save), "System") { ParentWindow = window }.ShowDialog(); break;
+            case "cheat": new CheatWindow(new PlayContext(vm.Settings, sys, vm.SelectedItem?.Rom?.Crc.ToString("X8") ?? "00000000", vm.SelectedItem?.Title ?? "", vm.Save), CoreCatalog.CoreNameFor(sys)) { ParentWindow = window }.ShowDialog(); break;
+            case "cores": new CoreDownloadWindow(vm.Settings.Systems) { ParentWindow = window }.ShowDialog(); break;
+            case "snaps": new SnapshotBatchWindow(vm.Settings, sys, vm.Items, vm.Save) { ParentWindow = window }.ShowDialog(); break;
+            case "thumbs": new ThumbnailBatchWindow(vm.Settings.Systems) { ParentWindow = window }.ShowDialog(); break;
+            case "msg": MessageBox.Show(window, Loc.F("ConfirmExtractAll", "NES", 3), "JPEmu Renamer", MessageBoxButton.YesNo, MessageBoxImage.Question); break;
+            case "tools":
+            {
+                var b = window.FindControl<Button>("ToolsButton")!;
+                b.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                break;
+            }
+            default: throw new ArgumentException(what);
+        }
+    }
+
+    private static void Shot(Window w, string name)
+    {
+        w.UpdateLayout();
+        System.IO.Directory.CreateDirectory(Out);
+        var h = w.TryGetPlatformHandle()!.Handle;
+        GetClientRect(h, out var r);
+        if (r.R < 1 || r.B < 1) return;
+        IntPtr screen = GetDC(IntPtr.Zero), dc = CreateCompatibleDC(screen);
+        var info = new BitmapInfo { Size = 40, Width = r.R, Height = -r.B, Planes = 1, Bits = 32 };
+        var hb = CreateDIBSection(screen, ref info, 0, out var bits, IntPtr.Zero, 0);
+        var old = SelectObject(dc, hb);
+        // 画面の外にあっても、実際に画面に出る絵（影なども含む）を写す
+        PrintWindow(h, dc, 3);
+        var px = new int[r.R * r.B];
+        System.Runtime.InteropServices.Marshal.Copy(bits, px, 0, px.Length);
+        SelectObject(dc, old); DeleteObject(hb); DeleteDC(dc); ReleaseDC(IntPtr.Zero, screen);
+        using var bmp = Snapshots.Picture(px, r.R, r.B);
+        bmp.Save(System.IO.Path.Combine(Out, name + ".png"));
+    }
+
+    private struct Rc { public int L, T, R, B; }
+    private struct BitmapInfo { public int Size, Width, Height; public short Planes, Bits; public int A, B, C, D, E, F, G; }
+    [System.Runtime.InteropServices.DllImport("user32")] private static extern bool GetClientRect(IntPtr h, out Rc r);
+    [System.Runtime.InteropServices.DllImport("user32")] private static extern IntPtr GetDC(IntPtr h);
+    [System.Runtime.InteropServices.DllImport("user32")] private static extern int ReleaseDC(IntPtr h, IntPtr dc);
+    [System.Runtime.InteropServices.DllImport("user32")] private static extern bool PrintWindow(IntPtr h, IntPtr dc, int flags);
+    [System.Runtime.InteropServices.DllImport("gdi32")] private static extern IntPtr CreateCompatibleDC(IntPtr dc);
+    [System.Runtime.InteropServices.DllImport("gdi32")] private static extern IntPtr CreateDIBSection(IntPtr dc, ref BitmapInfo i, int u, out IntPtr bits, IntPtr s, int o);
+    [System.Runtime.InteropServices.DllImport("gdi32")] private static extern IntPtr SelectObject(IntPtr dc, IntPtr o);
+    [System.Runtime.InteropServices.DllImport("gdi32")] private static extern bool DeleteObject(IntPtr o);
+    [System.Runtime.InteropServices.DllImport("gdi32")] private static extern bool DeleteDC(IntPtr dc);
+
+    /// <summary>文字が欠けている（…になった、または枠からはみ出した）部品を記録する</summary>
+    private static void Clip(Window w, string tag)
+    {
+        w.UpdateLayout();
+        foreach (var t in w.GetVisualDescendants().OfType<TextBlock>())
+        {
+            if (!t.IsEffectivelyVisible || string.IsNullOrWhiteSpace(t.Text ?? t.Inlines?.Text) || t.Bounds.Width < 1) continue;
+            var text = (t.Text ?? t.Inlines?.Text)!;
+            if (t.FindAncestorOfType<ListBoxItem>() != null && t.FindAncestorOfType<Border>() is { } && tag.EndsWith("main")) continue;
+            var why = "";
+            if (t.TextLayout.TextLines.Any(l => l.HasCollapsed)) why = "trim";
+            var need = t.TextLayout;
+            if (why == "" && (need.Height > t.Bounds.Height - t.Padding.Top - t.Padding.Bottom + 1.5 || need.WidthIncludingTrailingWhitespace > t.Bounds.Width + 1.5)) why = "over";
+            // 親の枠で切られている
+            if (why == "")
+                foreach (var p in t.GetVisualAncestors().OfType<Control>().TakeWhile(p => p is not ScrollViewer and not Avalonia.Controls.Presenters.ScrollContentPresenter))
+                    if (t.TransformToVisual(p) is { } m && p.Bounds.Width > 0)
+                    {
+                        var r = new Rect(t.Bounds.Size).TransformToAABB(m);
+                        if (r.Right > p.Bounds.Width + 1.5 || r.Bottom > p.Bounds.Height + 1.5 || r.X < -1.5 || r.Y < -1.5) { why = "cut by " + p.GetType().Name + " " + p.Name; break; }
+                    }
+            if (why != "") System.IO.File.AppendAllText(System.IO.Path.Combine(Out, "clip.txt"), $"{Loc.Instance.Language}\t{tag}\t{why}\t{text.Replace("\n", " ")}\n");
+        }
+    }
+#endif
+}

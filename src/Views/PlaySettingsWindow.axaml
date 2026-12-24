@@ -1,0 +1,42 @@
+<ui:AppWindow x:Class="JPEmuRenamer.Views.PlaySettingsWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:ui="using:JPEmuRenamer.Ui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:JPEmuRenamer.Services"
+        Title="{Binding [PlaySettings], Source={x:Static s:Loc.Instance}}"
+        Width="760" Height="820" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource DialogBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{DynamicResource UiFont}" FontSize="14" UseLayoutRounding="True">
+    <DockPanel>
+        <!-- 層の選択 -->
+        <Border DockPanel.Dock="Top" Padding="20,14,20,10" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+            <StackPanel>
+                <Border Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
+                    <StackPanel x:Name="ScopePanel" Orientation="Horizontal" />
+                </Border>
+                <TextBlock x:Name="ScopeHint" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource FooterBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <DockPanel>
+                <Button x:Name="ResetTabButton" DockPanel.Dock="Left" Click="OnResetTab" />
+                <Button x:Name="CloseButton" HorizontalAlignment="Right" MinWidth="120" IsCancel="True" Theme="{StaticResource AccentButton}" Click="OnClose" />
+            </DockPanel>
+        </Border>
+
+        <TabControl x:Name="Tabs" Background="Transparent" Padding="0" Margin="12,8,12,0">
+            <TabItem x:Name="BasicTab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="BasicPanel" Margin="10,4,14,20" />
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="DetailTab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="DetailPanel" Margin="10,4,14,20" />
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</ui:AppWindow>

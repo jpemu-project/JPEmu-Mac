@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>JPEmu Renamer（Mac版）はじめにお読みください</title>
+<style>body{font:16px/1.8 -apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;max-width:760px;margin:32px auto;padding:0 20px;color:#223}h1{font-size:25px}h2{font-size:20px;margin-top:40px;border-bottom:2px solid #2bb;padding-bottom:4px}code,pre{background:#eef3f5;border-radius:6px;padding:2px 6px;font:14px Menlo,Consolas,monospace}pre{padding:12px;white-space:pre-wrap;word-break:break-all}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:7px 9px;text-align:left;vertical-align:top}.n{background:#fff6e0;border-left:4px solid #e8a200;padding:10px 14px}li{margin:6px 0}</style></head><body>
+<h1>JPEmu Renamer 2.0.5 ベータ（Mac版）はじめにお読みください</h1>
+<p>Apple シリコンの Mac 用です（M1 以降と、MacBook Neo の A18 Pro）。macOS 12 以降が必要です。インテルの Mac では動きません。</p>
+<p class="n"><b>この版は、お試し用のベータ版です。macOS 27 で起動することは確かめました。ゲーム機ごとの動きは、まだ確かめている途中です。</b>Windows のパソコンの上で作り、確かめられるところだけ確かめました。Mac で動くかどうかは、このあとの「確認すること」で見てください。</p>
+
+<h2>1. Mac に入れる</h2>
+<ol><li><code>JPEmuRenamer-2.0.5-beta-mac-arm64.zip</code> を、USB メモリなどで Mac に写します。</li>
+<li>Mac で zip をダブルクリックします。「JPEmu Renamer」というアプリが出てきます。</li>
+<li>それを「アプリケーション」フォルダに移します。<b>開く前に移してください。</b></li></ol>
+
+<h2>2. 初めて開く</h2>
+<p>Apple に登録していないアプリなので、初回だけ Mac が止めます。</p>
+<ol><li>アプリをダブルクリックします。「開いていません」などの警告が出たら、<b>「完了」</b>を押します。<b>「ゴミ箱に入れる」は押さないでください。</b></li>
+<li>画面左上のリンゴのマーク →「システム設定」→「プライバシーとセキュリティ」を開きます。</li>
+<li>下のほうにある「JPEmu Renamer」の横の<b>「このまま開く」</b>を押します。</li>
+<li>パスワードか指紋を求められたら入れて、もう一度「このまま開く」を押します。</li></ol>
+<p>次からは、ふつうにダブルクリックで開きます。警告が出ずに開いたら、2〜4 は要りません。</p>
+<h3>「壊れているため開けません」と出たとき</h3>
+<p>「アプリケーション」→「ユーティリティ」→「ターミナル」を開き、次の1行を貼り付けて return キーを押します。そのあと、もう一度アプリを開きます。</p>
+<pre>xattr -dr com.apple.quarantine "/Applications/JPEmu Renamer.app"</pre>
+<p>それでも開かないときは、次の1行も試してください（このアプリに、この Mac だけの署名を付け直します）。</p>
+<pre>codesign --force --deep --sign - "/Applications/JPEmu Renamer.app"</pre>
+
+<h2>3. 途中で聞かれること</h2>
+<ul><li><b>フォルダや外付けドライブを使う許可</b>：「許可」を押します。ROM を読むのに使います。</li>
+<li><b>Bluetooth を使う許可</b>：無線のコントローラーを使うなら「許可」を押します。</li></ul>
+
+<h2>4. 遊ぶ準備</h2>
+<ol><li>左下の「＋ 機種を追加」で機種を選び、ROM のフォルダを指定します。DAT ファイルは Windows版と同じものが使えます。</li>
+<li>ゲームを選んで「起動」を押します。初回は、エミュレーターのコアを入れるか聞かれるので「はい」を押します（インターネットが必要です）。</li></ol>
+<ul><li>Windows版で入れたコアは使えません。Mac用を入れ直します。</li>
+<li><code>F1</code>〜<code>F12</code> は、<code>fn</code>（地球のマーク）を押しながら押します。</li>
+<li>ゲーム中のメニューは <code>F1</code>、終わるのは <code>esc</code>、全画面は <code>option + enter</code> か <code>F11</code> です。</li>
+<li>設定とセーブは <code>~/Library/Application Support/JPEmuRenamer/data</code> に入ります。アプリと同じ場所に <code>data</code> フォルダを作っておくと、そちらに入ります。</li></ul>
+
+<h2>5. 確認すること</h2>
+<p>上から順に試して、だめだったところの番号と、画面に出た文を教えてください。</p>
+<table><tr><th>番号</th><th>すること</th><th>こうなれば成功</th></tr>
+<tr><td>1</td><td>アプリを開く</td><td>メイン画面が日本語で出る</td></tr>
+<tr><td>2</td><td>機種を追加し、ROM と DAT を指定する</td><td>一覧にゲームが並ぶ</td></tr>
+<tr><td>3</td><td>ファミコンのゲームを起動する</td><td>絵が出て、なめらかに動く</td></tr>
+<tr><td>4</td><td>音を聞く</td><td>途切れや雑音がない</td></tr>
+<tr><td>5</td><td>キーボードで動かす</td><td>矢印・X・Z・enter が効く</td></tr>
+<tr><td>6</td><td>コントローラーをつなぐ</td><td>そのまま操作できる</td></tr>
+<tr><td>7</td><td>スーパーファミコンで、ゲーム内のセーブをしてから終わり、もう一度起動する</td><td>続きから遊べる</td></tr>
+<tr><td>8</td><td>ゲーム中に fn + F1 を押す</td><td>メニューが出る。クイックセーブとロードができる</td></tr>
+<tr><td>9</td><td>全画面にして、元に戻す</td><td>どちらもできる</td></tr>
+<tr><td>10</td><td>NINTENDO64 のゲームを起動し、5分ほど遊ぶ</td><td>絵が出て、止まらない</td></tr>
+<tr><td>11</td><td>ゲームを終わって、別のゲームを起動する</td><td>アプリが落ちない</td></tr>
+<tr><td>12</td><td>「リネーム」で、<b>写しの</b> ROM の名前を変える</td><td>名前が変わり、「元に戻す」もできる</td></tr>
+<tr><td>13</td><td>設定で、テーマと言語を変える</td><td>文字が切れたり、四角になったりしない</td></tr></table>
+<p>10番がだめなときは、機種設定のコアを「ParaLLEl N64」に変えて試してください。</p>
+<p class="n">初めのうちは、大事な ROM とセーブは写しを使ってください。</p>
+
+<h2>6. うまくいかないとき</h2>
+<ul><li>アプリが開くとき：画面いちばん上の「JPEmu Renamer」メニュー →「動作の記録をコピー」を押し、貼り付けて送ってください。自動でどこかに送ることはありません。</li>
+<li>アプリが開かないとき：ターミナルに次の1行を貼り付けて return を押し、出てきた文を送ってください。</li></ul>
+<pre>"/Applications/JPEmu Renamer.app/Contents/MacOS/JPEmuRenamer"</pre>
+<p>あわせて、リンゴのマーク →「この Mac について」に出る <b>macOS の番号</b>も教えてください。</p>
+
+<h2>7. Windows版と違うところ</h2>
+<ul><li>セガ ST-V は、Mac用のコア（Kronos）が無いので遊べません。</li>
+<li>音の「排他モード」（WASAPI）はありません。</li>
+<li>外部エミュレーターは、Mac用のアプリを指定します。</li></ul>
+</body></html>

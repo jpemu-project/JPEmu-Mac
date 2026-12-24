@@ -1,0 +1,850 @@
+<ui:AppWindow x:Class="JPEmuRenamer.Views.MainWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:JPEmuRenamer.Services"
+        xmlns:ui="using:JPEmuRenamer.Ui"
+        Title="JPEmu Renamer" Icon="/Assets/app.ico" Width="1280" Height="800" MinWidth="760" MinHeight="480"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{DynamicResource UiFont}" FontSize="{Binding FontSize}"
+        UseLayoutRounding="True"
+        Closing="OnClosing">
+
+    <ui:AppWindow.Resources>
+        <!-- タイトル一覧：へこんだ枠の中で、ゲームごとに細い線で区切る。選んだ行だけ浮き上がる（その行の線は消す） -->
+        <ControlTheme x:Key="GameRow" TargetType="ListBoxItem">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Foreground" Value="{DynamicResource ListTextBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid>
+                        <Border x:Name="ShD" CornerRadius="{DynamicResource Radius12}" Background="{DynamicResource GameRowSelBrush}" BoxShadow="{DynamicResource SoftShadowDarkSmall}" Opacity="{DynamicResource ButtonShadowOpacity}" IsVisible="False" />
+                        <Border x:Name="ShL" CornerRadius="{DynamicResource Radius12}" Background="{DynamicResource GameRowSelBrush}" BoxShadow="{DynamicResource SoftShadowLightSmall}" Opacity="{DynamicResource ButtonShadowOpacity}" IsVisible="False" />
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="{DynamicResource ListLineBrush}" BorderThickness="0,0,0,1" Padding="14,6" Margin="6,0">
+                            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#Bd"><Setter Property="Background" Value="{DynamicResource ListHoverBrush}" /></Style>
+            <Style Selector="^:selected">
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{DynamicResource GameRowSelTextBrush}" />
+                <Style Selector="^ /template/ Border#ShD"><Setter Property="IsVisible" Value="True" /></Style>
+                <Style Selector="^ /template/ Border#ShL"><Setter Property="IsVisible" Value="True" /></Style>
+                <Style Selector="^ /template/ Border#Bd">
+                    <Setter Property="Background" Value="{DynamicResource GameRowSelBrush}" />
+                    <!-- ふちの線の1px ぶん、内側の余白を減らす（文字の位置を変えない） -->
+                    <Setter Property="BorderBrush" Value="{DynamicResource GameRowSelEdgeBrush}" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Setter Property="CornerRadius" Value="{DynamicResource Radius12}" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Padding" Value="19,5" />
+                </Style>
+            </Style>
+        </ControlTheme>
+
+        <!-- リネーム画面の表の1行 -->
+        <ControlTheme x:Key="RenameRow" TargetType="ListBoxItem">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Foreground" Value="{DynamicResource ListTextBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="Bd" Background="Transparent" BorderBrush="{DynamicResource ListLineBrush}" BorderThickness="0,0,0,1" Padding="8,5" MinHeight="34">
+                        <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#Bd"><Setter Property="Background" Value="{DynamicResource ListHoverBrush}" /></Style>
+            <Style Selector="^:selected">
+                <Setter Property="Foreground" Value="{DynamicResource GameRowSelTextBrush}" />
+                <Style Selector="^ /template/ Border#Bd"><Setter Property="Background" Value="{DynamicResource GameRowSelBrush}" /></Style>
+            </Style>
+        </ControlTheme>
+
+        <!-- 機種一覧：選んでいる機種はへこませ、左にアクセント色の印を付ける -->
+        <ControlTheme x:Key="SystemRow" TargetType="ListBoxItem">
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid>
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{DynamicResource Radius16}" Padding="10,8">
+                            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                        <Border x:Name="Mark" Width="4" Margin="2,14" HorizontalAlignment="Left" CornerRadius="{DynamicResource Radius2}"
+                                Background="{DynamicResource AccentBrush}" IsVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#Bd"><Setter Property="Background" Value="{DynamicResource Panel3Brush}" /></Style>
+            <Style Selector="^:selected">
+                <Setter Property="Foreground" Value="{DynamicResource SystemSelTextBrush}" />
+                <Style Selector="^ /template/ Border#Bd">
+                    <Setter Property="Background" Value="{DynamicResource SystemSelBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource SystemSelEdgeBrush}" />
+                </Style>
+                <Style Selector="^ /template/ Border#Mark"><Setter Property="IsVisible" Value="True" /></Style>
+            </Style>
+        </ControlTheme>
+
+        <!-- 状態の小さな印 -->
+        <ControlTheme x:Key="StatusDot" TargetType="Border">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius2}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="#6B7280" />
+            <Style Selector="^.Match"><Setter Property="Background" Value="{DynamicResource ListOkFgBrush}" /></Style>
+            <Style Selector="^.NameDiff"><Setter Property="Background" Value="{DynamicResource ListWarnFgBrush}" /></Style>
+            <Style Selector="^.Duplicate"><Setter Property="Background" Value="{DynamicResource ListErrFgBrush}" /></Style>
+            <Style Selector="^.Missing"><Setter Property="Background" Value="Transparent" /></Style>
+        </ControlTheme>
+
+        <!-- 評価の星（1つ分）。付けていない星は薄く、行にマウスを乗せると少し濃くする -->
+        <ControlTheme x:Key="RatingStar" TargetType="Button">
+        <Setter Property="ClipToBounds" Value="False" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="19" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Foreground" Value="{DynamicResource ListDimBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent">
+                        <!-- 字体によって大きさが変わらないよう、星は図形で描く -->
+                        <Path Width="14" Height="13.4" Stretch="Fill" Fill="{TemplateBinding Foreground}"
+                              Data="M10,0 L12.35,7.24 L19.51,6.91 L13.8,11.76 L15.88,18.59 L10,14.5 L4.12,18.59 L6.2,11.76 L0.49,6.91 L7.65,7.24 Z" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <!-- 詳しい情報：罫線つきの1行。値が空の行は隠す -->
+        <ControlTheme x:Key="InfoRow" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="0,3,0,2" />
+        </ControlTheme>
+        <ControlTheme x:Key="InfoKey" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Width" Value="100" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </ControlTheme>
+    </ui:AppWindow.Resources>
+
+    <ui:AppWindow.Styles>
+        <Style Selector="Button.star"><Setter Property="Opacity" Value="0.35" /></Style>
+        <Style Selector="ListBoxItem:pointerover Button.star"><Setter Property="Opacity" Value="0.7" /></Style>
+        <Style Selector="ListBoxItem Button.star.on">
+            <Setter Property="Foreground" Value="{DynamicResource RatingStarBrush}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <!-- 機種アイコン：小さく浮き上がる。選んでいる機種はアクセント色 -->
+        <Style Selector="Border.iconBox">
+            <Setter Property="Background" Value="{DynamicResource SystemIconBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SoftRaisedEdgeBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem:selected Border.iconBox">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <!-- 選んでいる機種：水玉のまわりに光る輪 -->
+        <Style Selector="Ellipse.ring"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="ListBoxItem:selected Ellipse.ring"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="TextBlock.gameTitle">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.gameTitle.Missing">
+            <Setter Property="Foreground" Value="{DynamicResource ListDimBrush}" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <!-- ヘッダーのボタンは低めにして、一覧に場所をゆずる -->
+        <Style Selector="Border.header Button">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="16,4" />
+        </Style>
+        <!-- 表の列の境目（ドラッグで幅を変える） -->
+        <Style Selector="GridSplitter.col">
+            <Setter Property="Width" Value="7" />
+            <Setter Property="MinWidth" Value="7" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="ResizeBehavior" Value="CurrentAndNext" />
+        </Style>
+    </ui:AppWindow.Styles>
+
+    <!-- 地：窓の背景（BgBrush）の上に、テーマの模様（水面・ヘアライン・木目）・飾り（泡）・光を重ねる。
+         模様は画面の拡大率に合わせて大きくしない（細かさを保つ）ので、拡大する Grid の外に置く。ライト・ダークでは透明 -->
+    <Grid>
+    <Rectangle Fill="{DynamicResource WindowTextureBrush}" IsHitTestVisible="False" />
+    <Rectangle Fill="{DynamicResource WindowSheenBrush}" IsHitTestVisible="False" />
+    <Rectangle Fill="{DynamicResource WindowDecorBrush}" IsHitTestVisible="False" />
+    <LayoutTransformControl>
+        <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}" />
+        </LayoutTransformControl.LayoutTransform>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ヘッダーの帯（素材のテーマだけ色が付く。中身の大きさを変えないよう、別の枠として後ろに敷く） -->
+        <Border Grid.Row="0" Background="{DynamicResource HeaderBarBrush}" BorderBrush="{DynamicResource HeaderBarEdgeBrush}" BorderThickness="0,0,0,1" IsHitTestVisible="False" />
+        <!-- ヘッダー -->
+        <Border Grid.Row="0" Classes="header" Background="Transparent" Padding="20,12,20,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- 公式サイトの見出しと同じ筆記体（Assets/Fonts に同梱、OFL）。
+                         ロゴと同じく、タイトルの真ん中の下に赤・黒・赤の丸を置く（黒は文字色にしてダーク系テーマでも見えるようにする） -->
+                    <Grid Margin="4,0,20,0" VerticalAlignment="Center">
+                        <TextBlock Text="JPEmu Renamer" FontFamily="avares://JPEmuMac/Assets/Fonts#Great Vibes" FontSize="26" Effect="{DynamicResource EngraveEffect}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-3">
+                            <Ellipse Width="5" Height="5" Fill="#E5484D" />
+                            <Ellipse Width="5" Height="5" Fill="{DynamicResource TextBrush}" Margin="3,0" />
+                            <Ellipse Width="5" Height="5" Fill="#E5484D" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <Border Grid.Column="1" Theme="{StaticResource SegGroup}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton GroupName="Mode" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                                     IsChecked="{Binding IsPlayMode, Mode=TwoWay}"
+                                     Content="{Binding [Play], Source={x:Static s:Loc.Instance}}" />
+                        <RadioButton GroupName="Mode" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                                     IsChecked="{Binding IsManageMode, Mode=TwoWay}"
+                                     Content="{Binding [Manage], Source={x:Static s:Loc.Instance}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 検索欄は長くなりすぎないよう幅に上限をつけ、左に寄せる -->
+                <Grid Grid.Column="2" Margin="16,0" VerticalAlignment="Center">
+                    <!-- 左の列だけに置き、最大 420 まで。ウィンドウが狭いときは縮む -->
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100*" MaxWidth="420" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" Padding="40,7,10,7" />
+                    <Path VerticalAlignment="Center" Data="M6,1 A5,5 0 1 1 5.99,1 M10,10 L14,14" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.6"
+                          Width="16" Height="16" HorizontalAlignment="Left" Margin="16,0,0,0" IsHitTestVisible="False" />
+                    <TextBlock Text="{Binding [Search], Source={x:Static s:Loc.Instance}}" Foreground="{DynamicResource MutedBrush}"
+                               Margin="42,0,10,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding Text, ElementName=SearchBox, Converter={x:Static StringConverters.IsNullOrEmpty}}">
+                    </TextBlock>
+                </Grid>
+
+                <!-- ツール（機種の追加は左の一覧の下にある） -->
+                <Button x:Name="ToolsButton" Grid.Column="3" Click="OnTools" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding [Tools], Source={x:Static s:Loc.Instance}}" />
+                        <TextBlock Text="▾" Margin="6,0,0,0" Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{Binding [ToolSaveAll], Source={x:Static s:Loc.Instance}}" Command="{Binding SaveGameListCommand}" CommandParameter="All" />
+                            <MenuItem Header="{Binding [ToolSaveOwned], Source={x:Static s:Loc.Instance}}" Command="{Binding SaveGameListCommand}" CommandParameter="Owned" />
+                            <MenuItem Header="{Binding [ToolSaveMissing], Source={x:Static s:Loc.Instance}}" Command="{Binding SaveGameListCommand}" CommandParameter="Missing" />
+                            <Separator />
+                            <MenuItem Header="{Binding [ToolExtractAll], Source={x:Static s:Loc.Instance}}" Command="{Binding ExtractAllRomsCommand}" />
+                            <MenuItem Header="{Binding [ToolCompressAll], Source={x:Static s:Loc.Instance}}" Command="{Binding CompressAllRomsCommand}" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Button Grid.Column="4" Command="{Binding OpenAppSettingsCommand}" Content="{Binding [Settings], Source={x:Static s:Loc.Instance}}" />
+                <Button Grid.Column="5" Click="OnHelp" Content="{Binding [Help], Source={x:Static s:Loc.Instance}}" Margin="10,0,0,0"
+                        ToolTip.Tip="{Binding [HelpTip], Source={x:Static s:Loc.Instance}}" />
+            </Grid>
+        </Border>
+
+        <!-- 本体 -->
+        <Grid x:Name="Columns" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" MinWidth="200" />
+                <ColumnDefinition Width="*" MinWidth="360" />
+                <ColumnDefinition Width="456" MinWidth="280" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 機種一覧：浮き上がったカード -->
+            <ContentControl Grid.Column="0" Theme="{StaticResource SoftCard}" Margin="18,8,8,10" Padding="10,14">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding [Systems], Source={x:Static s:Loc.Instance}}" Theme="{StaticResource Muted}" FontSize="12" Margin="10,0,0,8" Effect="{DynamicResource EngraveEffect}" />
+                    <Button DockPanel.Dock="Bottom" Command="{Binding AddSystemCommand}" Content="{Binding [AddSystem], Source={x:Static s:Loc.Instance}}" Margin="0,8,0,0" Padding="6,8" />
+                    <!-- ドラッグ＆ドロップで並べ替えられる -->
+                    <ListBox x:Name="SystemList" ItemsSource="{Binding Systems}" ItemContainerTheme="{StaticResource SystemRow}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="44" Height="44">
+                                        <!-- テーマの色の水玉に入った実機の絵 -->
+                                        <Grid IsVisible="{Binding !HasCustomIcon}">
+                                            <Ellipse Margin="-4.5" Stroke="{DynamicResource AccentBrush}" StrokeThickness="5" Opacity="0.3" IsHitTestVisible="False" Classes="ring" />
+                                            <Ellipse Margin="-3.5" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.4" IsHitTestVisible="False" Classes="ring" />
+                                            <!-- 影は別に描く（絵に直接付けるとぼやける） -->
+                                            <Ellipse Margin="1.5" Fill="{DynamicResource AccentBrush}">
+                                                <Ellipse.Effect>
+                                                    <DropShadowDirectionEffect Color="#10233F" Direction="270" BlurRadius="7" ShadowDepth="2.4" Opacity="0.45" />
+                                                </Ellipse.Effect>
+                                            </Ellipse>
+                                            <Image Source="{Binding Icon}" />
+                                        </Grid>
+                                        <!-- 自作アイコンは、今までどおり角丸の台に載せる -->
+                                        <Border CornerRadius="{DynamicResource SystemIconRadius}" Classes="iconBox" BorderThickness="1"
+                                                IsVisible="{Binding HasCustomIcon}">
+                                            <Image Source="{Binding CustomIcon}" Width="34" Height="34" />
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding CountText}" Theme="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <!-- 未所有が0本の機種（コンプリート）は、アイコンの右上に小さな王冠 -->
+                                    <Viewbox Grid.Column="0" Width="16" Height="13" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0"
+                                             IsHitTestVisible="False" IsVisible="{Binding IsComplete}">
+                                        <Path Data="M1,4 L5,7.5 L8,1 L11,7.5 L15,4 L13.6,11 L2.4,11 Z" StrokeThickness="1" StrokeJoin="Round">
+                                            <Path.Fill>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                                    <GradientStop Color="#FFE27A" Offset="0" />
+                                                    <GradientStop Color="#F2B51E" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Path.Fill>
+                                            <Path.Stroke>
+                                                <SolidColorBrush Color="#B07D0A" />
+                                            </Path.Stroke>
+                                        </Path>
+                                    </Viewbox>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </ContentControl>
+
+            <!-- タイトル一覧／管理表 -->
+            <Grid Grid.Column="1" Margin="14,8,10,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- いま選んでいる機種の名前と本数（1行）と、絞り込み・並び替え・機種の設定 -->
+                <!-- 使える幅を測るだけの、見えない枠（下の折り返しの上限に使う） -->
+                <Border x:Name="ListBarRuler" Height="0" VerticalAlignment="Top" IsHitTestVisible="False" />
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <!-- 全部が収まらないほど狭いときは何も出さない（SystemTitleFull で本来の幅を測って比べる）。
+                         機種が1つも無いときは「機種が1つも無いとき」の案内がかぶさる -->
+                    <Canvas Grid.Column="0" Opacity="0" IsHitTestVisible="False" ClipToBounds="True">
+                        <TextBlock x:Name="SystemTitleFull" DataContext="{Binding SelectedSystem}" SizeChanged="OnSystemTitleSizeChanged">
+                            <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" FontSize="17" />
+                            <Run Text="{Binding CountText, Mode=OneWay}" FontSize="12" />
+                        </TextBlock>
+                    </Canvas>
+                    <TextBlock x:Name="SystemTitle" Grid.Column="0" Margin="4,0,0,6" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Effect="{DynamicResource EngraveEffect}"
+                               DataContext="{Binding SelectedSystem}" SizeChanged="OnSystemTitleSizeChanged">
+                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" FontSize="17" />
+                        <Run Text="{Binding CountText, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource SubBrush}" />
+                    </TextBlock>
+                    <!-- 1行に入らない幅や言語では、切らずに次の行へ折り返す -->
+                    <WrapPanel Grid.Column="1" MaxWidth="{Binding Bounds.Width, ElementName=ListBarRuler}">
+                    <Border Theme="{StaticResource SegGroup}" Margin="8,0,8,6">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton GroupName="Filter" Theme="{StaticResource SegButton}" Padding="12,4"
+                                         IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=All}"
+                                         Content="{Binding [FilterAll], Source={x:Static s:Loc.Instance}}" />
+                            <RadioButton GroupName="Filter" Theme="{StaticResource SegButton}" Padding="12,4"
+                                         IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Owned}"
+                                         Content="{Binding [FilterOwned], Source={x:Static s:Loc.Instance}}" />
+                            <RadioButton GroupName="Filter" Theme="{StaticResource SegButton}" Padding="12,4"
+                                         IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Missing}"
+                                         Content="{Binding [FilterMissing], Source={x:Static s:Loc.Instance}}" />
+                        </StackPanel>
+                    </Border>
+                    <!-- 並び替え：押すと並び順の一覧が開く -->
+                    <Button Content="{Binding SortButtonText}" ToolTip.Tip="{Binding SortTip}" Click="OnSortClick" Padding="14,4" MinHeight="34" Margin="0,0,10,6" />
+                    <Button Command="{Binding EditSystemCommand}" Content="{Binding [EditSystem], Source={x:Static s:Loc.Instance}}" Padding="14,4" MinHeight="34" Margin="0,0,0,6" />
+                    </WrapPanel>
+                </Grid>
+
+                <!-- 未設定のとき -->
+                <ui:SoftInsetBorder Grid.Row="1" IsVisible="{Binding NeedsSetup}"
+                        Theme="{StaticResource SoftWell}" Padding="32">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding [NoSystemSetup], Source={x:Static s:Loc.Instance}}" TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SubBrush}" LineHeight="26" />
+                        <Button Theme="{StaticResource AccentButton}" Command="{Binding EditSystemCommand}" HorizontalAlignment="Center" Margin="0,20,0,0"
+                                Content="{Binding [EditSystem], Source={x:Static s:Loc.Instance}}" />
+                    </StackPanel>
+                </ui:SoftInsetBorder>
+
+                <!-- 機種が1つも無いとき（最初の起動時）：見出しと一覧の上にかぶせる -->
+                <Border Grid.Row="0" Grid.RowSpan="2" ZIndex="10" Background="{DynamicResource BgBrush}"
+                        IsVisible="{Binding HasNoSystems}">
+                    <ui:SoftInsetBorder Theme="{StaticResource SoftWell}" Padding="32">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520">
+                            <TextBlock Text="{Binding [NoSystems], Source={x:Static s:Loc.Instance}}" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" />
+                            <TextBlock Text="{Binding [NoSystemsHint], Source={x:Static s:Loc.Instance}}" TextAlignment="Center" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SubBrush}" LineHeight="26" Margin="0,12,0,0" />
+                            <Button Theme="{StaticResource AccentButton}" Command="{Binding AddSystemCommand}" HorizontalAlignment="Center" Margin="0,22,0,0"
+                                    Content="{Binding [AddSystem], Source={x:Static s:Loc.Instance}}" />
+                        </StackPanel>
+                    </ui:SoftInsetBorder>
+                </Border>
+
+                <Grid Grid.Row="1" IsVisible="{Binding !NeedsSetup}">
+                    <!-- 遊ぶ（リスト） -->
+                    <ui:SoftInsetBorder IsVisible="{Binding !IsManageMode}"
+                            Theme="{StaticResource SoftWell}" Background="{DynamicResource ListWellBrush}" Padding="6,4,6,8">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="Transparent" BorderBrush="{DynamicResource ListHeaderLineBrush}" BorderThickness="0,0,0,1" Padding="14,6" Margin="6,0">
+                                <Grid TextElement.Foreground="{DynamicResource ListMutedBrush}" TextElement.FontSize="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="{Binding Publisher, Source={x:Static ui:ListColumns.Instance}}" MinWidth="{Binding PublisherMin, Source={x:Static ui:ListColumns.Instance}}" MaxWidth="128" />
+                                        <ColumnDefinition Width="84" />
+                                        <ColumnDefinition Width="{Binding Status, Source={x:Static ui:ListColumns.Instance}}" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="1" Text="{Binding [ColTitle], Source={x:Static s:Loc.Instance}}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding [ColPublisher], Source={x:Static s:Loc.Instance}}" IsVisible="{Binding ShowPublisher, Source={x:Static ui:ListColumns.Instance}}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding [ColRating], Source={x:Static s:Loc.Instance}}" HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="{Binding [ColStatus], Source={x:Static s:Loc.Instance}}" HorizontalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <ListBox x:Name="GameList" SizeChanged="OnGameListSizeChanged" ItemContainerTheme="{StaticResource GameRow}" Padding="0,4,0,0"
+                                     DoubleTapped="OnGameDoubleClick">
+                                <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{Binding [MenuLaunchCore], Source={x:Static s:Loc.Instance}}" Command="{Binding LaunchWithCommand}" CommandParameter="Core" />
+                                    <MenuItem Header="{Binding [MenuLaunchExternal], Source={x:Static s:Loc.Instance}}" Command="{Binding LaunchWithCommand}" CommandParameter="External" />
+                                    <Separator />
+                                    <MenuItem Header="{Binding [MenuGameSettings], Source={x:Static s:Loc.Instance}}" Command="{Binding OpenPlaySettingsCommand}" CommandParameter="Game" />
+                                    <MenuItem Header="{Binding [MenuSystemSettings], Source={x:Static s:Loc.Instance}}" Command="{Binding OpenPlaySettingsCommand}" CommandParameter="System" />
+                                    <MenuItem Header="{Binding [MenuCheats], Source={x:Static s:Loc.Instance}}" Command="{Binding OpenCheatsCommand}"
+                                              ToolTip.Tip="{Binding CheatMenuReason}" />
+                                    <MenuItem Header="{Binding [MenuRating], Source={x:Static s:Loc.Instance}}" IsEnabled="{Binding SelectedItem.CanRate, FallbackValue=False}">
+                                        <MenuItem Header="★★★" Command="{Binding SetRatingFromMenuCommand}" CommandParameter="3" />
+                                        <MenuItem Header="★★" Command="{Binding SetRatingFromMenuCommand}" CommandParameter="2" />
+                                        <MenuItem Header="★" Command="{Binding SetRatingFromMenuCommand}" CommandParameter="1" />
+                                        <MenuItem Header="{Binding [RatingNone], Source={x:Static s:Loc.Instance}}" Command="{Binding SetRatingFromMenuCommand}" CommandParameter="0" />
+                                    </MenuItem>
+                                    <Separator />
+                                    <MenuItem Header="{Binding [MenuSnapshotBatch], Source={x:Static s:Loc.Instance}}" Command="{Binding CreateSnapshotsCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="{Binding [OpenFolder], Source={x:Static s:Loc.Instance}}" Command="{Binding OpenFolderCommand}" />
+                                </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="22" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="{Binding Publisher, Source={x:Static ui:ListColumns.Instance}}" MinWidth="{Binding PublisherMin, Source={x:Static ui:ListColumns.Instance}}" MaxWidth="128" />
+                                                <ColumnDefinition Width="84" />
+                                                <ColumnDefinition Width="{Binding Status, Source={x:Static ui:ListColumns.Instance}}" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Theme="{StaticResource StatusDot}" ui:StateClass.Key="{Binding StatusKey}" HorizontalAlignment="Left" />
+                                            <!-- 発売地域の国旗（設定で消せる）とタイトル -->
+                                            <DockPanel Grid.Column="1" Margin="0,0,12,0">
+                                                <Image DockPanel.Dock="Left" Source="{Binding FlagImage}" IsVisible="{Binding FlagImage, Converter={x:Static ObjectConverters.IsNotNull}}" Height="12" Margin="0,0,7,0" VerticalAlignment="Center"
+                                                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <TextBlock Text="{Binding ListTitle}" Classes="gameTitle" ui:StateClass.Key="{Binding StatusKey}" FontSize="15" ToolTip.Tip="{Binding ListTitle}" />
+                                            </DockPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Publisher}" Theme="{StaticResource ListMuted}" FontSize="13" FontWeight="Normal" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Publisher}" Margin="0,0,6,0"
+                                                       IsVisible="{Binding ShowPublisher, Source={x:Static ui:ListColumns.Instance}}" />
+                                            <!-- 評価（押した位置まで★。同じ★をもう一度押すと消す。CRC が分からない行には出さない） -->
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Center" IsVisible="{Binding CanRate}">
+                                                <Button Classes="star" Theme="{StaticResource RatingStar}" CommandParameter="1" Click="OnRatingStarClick" Classes.on="{Binding Rating, Converter={StaticResource StarOn}, ConverterParameter=1}" />
+                                                <Button Classes="star" Theme="{StaticResource RatingStar}" CommandParameter="2" Click="OnRatingStarClick" Classes.on="{Binding Rating, Converter={StaticResource StarOn}, ConverterParameter=2}" />
+                                                <Button Classes="star" Theme="{StaticResource RatingStar}" CommandParameter="3" Click="OnRatingStarClick" Classes.on="{Binding Rating, Converter={StaticResource StarOn}, ConverterParameter=3}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="4" Theme="{StaticResource StatusBadge}" ui:StateClass.Key="{Binding StatusKey}">
+                                                <TextBlock Text="{Binding StatusText}" Theme="{StaticResource StatusText}" ui:StateClass.Key="{Binding StatusKey}" FontWeight="Normal" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </ui:SoftInsetBorder>
+
+                    <!-- 整理（管理表）：へこんだ枠の中に置く -->
+                    <ui:SoftInsetBorder Theme="{StaticResource SoftWell}" Background="{DynamicResource ListWellBrush}" Padding="7,5" IsVisible="{Binding IsManageMode}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ListHeaderLineBrush}" BorderThickness="0,0,0,1" Padding="8,4,18,4">
+                                <Grid TextElement.Foreground="{DynamicResource ListMutedBrush}" TextElement.FontSize="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34" />
+                                        <ColumnDefinition Width="{Binding RStatus, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="60" />
+                                        <ColumnDefinition Width="{Binding RCurrent, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="80" />
+                                        <ColumnDefinition Width="{Binding RTarget, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="80" />
+                                        <ColumnDefinition Width="{Binding RCrc, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="40" />
+                                        <ColumnDefinition Width="{Binding RSize, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="40" />
+                                        <ColumnDefinition Width="{Binding RFormat, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="36" />
+                                    </Grid.ColumnDefinitions>
+                                    <!-- リネーム候補（名前違い）をまとめて選ぶ。表示中の候補の状態に合わせて、チェック・一部・なしを表示する -->
+                                    <CheckBox IsChecked="{Binding AllChecked, Mode=TwoWay}" IsEnabled="{Binding HasRenameCandidates}" HorizontalAlignment="Center"
+                                              ToolTip.Tip="{Binding [SelectAllTip], Source={x:Static s:Loc.Instance}}" />
+                                    <Border Grid.Column="1" Background="Transparent" Padding="4,2">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding [ColStatus], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                    <GridSplitter Grid.Column="1" Classes="col" />
+                                    <Border Grid.Column="2" Background="Transparent" Padding="4,2" Tag="Current" Cursor="Hand" PointerReleased="OnColumnHeader">
+                                        <DockPanel>
+                                            <TextBlock x:Name="MarkCurrent" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding [ColCurrent], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                    <GridSplitter Grid.Column="2" Classes="col" />
+                                    <Border Grid.Column="3" Background="Transparent" Padding="4,2">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding [ColTarget], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                    <GridSplitter Grid.Column="3" Classes="col" />
+                                    <Border Grid.Column="4" Background="Transparent" Padding="4,2" Tag="Crc" Cursor="Hand" PointerReleased="OnColumnHeader">
+                                        <DockPanel>
+                                            <TextBlock x:Name="MarkCrc" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding [ColCrc], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                    <GridSplitter Grid.Column="4" Classes="col" />
+                                    <Border Grid.Column="5" Background="Transparent" Padding="4,2" Tag="Size" Cursor="Hand" PointerReleased="OnColumnHeader">
+                                        <DockPanel>
+                                            <TextBlock x:Name="MarkSize" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding [ColSize], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                    <GridSplitter Grid.Column="5" Classes="col" />
+                                    <Border Grid.Column="6" Background="Transparent" Padding="4,2" Tag="Format" Cursor="Hand" PointerReleased="OnColumnHeader">
+                                        <DockPanel>
+                                            <TextBlock x:Name="MarkFormat" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding [ColFormat], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ListBox x:Name="RenameList" ItemContainerTheme="{StaticResource RenameRow}" ScrollViewer.VerticalScrollBarVisibility="Visible">
+                                <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{Binding [MenuLaunchCore], Source={x:Static s:Loc.Instance}}" Command="{Binding LaunchWithCommand}" CommandParameter="Core" />
+                                    <MenuItem Header="{Binding [MenuLaunchExternal], Source={x:Static s:Loc.Instance}}" Command="{Binding LaunchWithCommand}" CommandParameter="External" />
+                                    <Separator />
+                                    <MenuItem Header="{Binding [MenuGameSettings], Source={x:Static s:Loc.Instance}}" Command="{Binding OpenPlaySettingsCommand}" CommandParameter="Game" />
+                                    <MenuItem Header="{Binding [MenuSystemSettings], Source={x:Static s:Loc.Instance}}" Command="{Binding OpenPlaySettingsCommand}" CommandParameter="System" />
+                                    <MenuItem Header="{Binding [MenuCheats], Source={x:Static s:Loc.Instance}}" Command="{Binding OpenCheatsCommand}"
+                                              ToolTip.Tip="{Binding CheatMenuReason}" />
+                                    <MenuItem Header="{Binding [MenuRating], Source={x:Static s:Loc.Instance}}" IsEnabled="{Binding SelectedItem.CanRate, FallbackValue=False}">
+                                        <MenuItem Header="★★★" Command="{Binding SetRatingFromMenuCommand}" CommandParameter="3" />
+                                        <MenuItem Header="★★" Command="{Binding SetRatingFromMenuCommand}" CommandParameter="2" />
+                                        <MenuItem Header="★" Command="{Binding SetRatingFromMenuCommand}" CommandParameter="1" />
+                                        <MenuItem Header="{Binding [RatingNone], Source={x:Static s:Loc.Instance}}" Command="{Binding SetRatingFromMenuCommand}" CommandParameter="0" />
+                                    </MenuItem>
+                                    <Separator />
+                                    <MenuItem Header="{Binding [MenuSnapshotBatch], Source={x:Static s:Loc.Instance}}" Command="{Binding CreateSnapshotsCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="{Binding [OpenFolder], Source={x:Static s:Loc.Instance}}" Command="{Binding OpenFolderCommand}" />
+                                </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34" />
+                                                <ColumnDefinition Width="{Binding RStatus, Source={x:Static ui:ListColumns.Instance}}" MinWidth="60" />
+                                                <ColumnDefinition Width="{Binding RCurrent, Source={x:Static ui:ListColumns.Instance}}" MinWidth="80" />
+                                                <ColumnDefinition Width="{Binding RTarget, Source={x:Static ui:ListColumns.Instance}}" MinWidth="80" />
+                                                <ColumnDefinition Width="{Binding RCrc, Source={x:Static ui:ListColumns.Instance}}" MinWidth="40" />
+                                                <ColumnDefinition Width="{Binding RSize, Source={x:Static ui:ListColumns.Instance}}" MinWidth="40" />
+                                                <ColumnDefinition Width="{Binding RFormat, Source={x:Static ui:ListColumns.Instance}}" MinWidth="36" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanRename}" HorizontalAlignment="Center" />
+                                            <Border Grid.Column="1" Theme="{StaticResource StatusBadge}" ui:StateClass.Key="{Binding StatusKey}">
+                                                <TextBlock Text="{Binding StatusText}" Theme="{StaticResource StatusText}" ui:StateClass.Key="{Binding StatusKey}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Text="{Binding CurrentFileName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,0" />
+                                            <DockPanel Grid.Column="3" Margin="4,0">
+                                                <Image DockPanel.Dock="Left" Source="{Binding FlagImage}" IsVisible="{Binding FlagImage, Converter={x:Static ObjectConverters.IsNotNull}}" Height="11" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding TargetText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <TextBlock Grid.Column="4" Text="{Binding CrcText}" FontFamily="{DynamicResource MonoFont}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="5" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="6" Text="{Binding FormatText}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </ui:SoftInsetBorder>
+                </Grid>
+            </Grid>
+
+            <!-- 詳細 -->
+            <Border Grid.Column="2" Background="Transparent" Padding="10,8,20,10">
+                <Grid>
+                    <!-- 遊ぶ：プレビューと起動 -->
+                    <DockPanel IsVisible="{Binding !IsManageMode}">
+                        <!-- テレビ風の枠：浮き上がったカードに、へこんだ画面を埋め込む -->
+                        <ContentControl DockPanel.Dock="Top" Height="320" Theme="{StaticResource TvCard}" Padding="12,12,12,4">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="26" />
+                                </Grid.RowDefinitions>
+                                <ui:SoftInsetBorder Theme="{StaticResource SoftWell}" Background="{DynamicResource TvWellBrush}" CornerRadius="{DynamicResource Radius14}" Padding="7">
+                                <Border Background="Black" CornerRadius="{DynamicResource Radius9}">
+                                    <Grid ClipToBounds="True">
+                                        <!-- 待機中：左が黒に溶ける4色の横縞 -->
+                                        <UniformGrid Rows="4" Columns="1" Margin="0,4" IsVisible="{Binding Source, ElementName=PreviewImage, Converter={x:Static ObjectConverters.IsNull}}">
+                                            <Border Margin="0,3">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                                        <GradientStop Color="Black" Offset="0.08" /><GradientStop Color="#BFE0FF" Offset="0.55" /><GradientStop Color="#E6F3FF" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <Border Margin="0,3">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                                        <GradientStop Color="Black" Offset="0.08" /><GradientStop Color="#E3102B" Offset="0.55" /><GradientStop Color="#FF1A3A" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <Border Margin="0,3">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                                        <GradientStop Color="Black" Offset="0.08" /><GradientStop Color="#00C98F" Offset="0.55" /><GradientStop Color="#00F0B0" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <Border Margin="0,3">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                                        <GradientStop Color="Black" Offset="0.08" /><GradientStop Color="#1747D8" Offset="0.55" /><GradientStop Color="#2A6CFF" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                        </UniformGrid>
+                                        <Image x:Name="PreviewImage" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" PointerReleased="OnPreviewClick" />
+                                        <!-- 案内文：縞の下寄りに半透明の帯で -->
+                                        <Border VerticalAlignment="Bottom" Margin="0,0,0,10" Padding="12,4" IsHitTestVisible="False"
+                                                IsVisible="{Binding Text, ElementName=PreviewText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                                    <GradientStop Color="#00000000" Offset="0" /><GradientStop Color="#A6000000" Offset="0.25" />
+                                                    <GradientStop Color="#A6000000" Offset="0.75" /><GradientStop Color="#00000000" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <TextBlock x:Name="PreviewText" Foreground="#E9ECF1" FontSize="12"
+                                                       TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                </ui:SoftInsetBorder>
+                                <!-- 下の帯：ランプ・ロゴ・保存ボタン -->
+                                <Border Grid.Row="1" Background="{DynamicResource TvBandBrush}">
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0">
+                                            <Panel Margin="0,0,6,0">
+                                                <Ellipse Width="5" Height="5" Fill="#39D17A" />
+                                                <Ellipse Width="5" Height="5" Fill="#D9473F" IsVisible="{Binding Source, ElementName=PreviewImage, Converter={x:Static ObjectConverters.IsNull}}" />
+                                            </Panel>
+                                            <Ellipse Width="5" Height="5" Margin="0,0,6,0" Fill="{DynamicResource TvLedOffBrush}" />
+                                            <Ellipse Width="5" Height="5" Fill="{DynamicResource TvLedOffBrush}" />
+                                        </StackPanel>
+                                        <!-- ヘッダーのタイトルと同じ筆記体（Great Vibes） -->
+                                        <TextBlock Text="JPEmu" FontFamily="avares://JPEmuMac/Assets/Fonts#Great Vibes" FontSize="15" Foreground="{DynamicResource TvLogoBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,1,0,0" />
+                                        <Button x:Name="PreviewSaveButton" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                Padding="6,0" MinHeight="0" Height="17" MaxWidth="96" FontSize="10" IsVisible="False"
+                                                Background="{DynamicResource TvSaveBgBrush}" Foreground="{DynamicResource TvLogoBrush}" BorderBrush="{DynamicResource TvSaveBorderBrush}"
+                                                Content="{Binding [PreviewSave], Source={x:Static s:Loc.Instance}}" Click="OnPreviewSave" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </ContentControl>
+                        <!-- TV に出すものの切り替え：プレビュー・パッケージ・タイトル画面・ゲーム画面（選んだものは覚えておく） -->
+                        <Border DockPanel.Dock="Top" Theme="{StaticResource SegGroup}" Margin="0,12,0,0">
+                            <UniformGrid Rows="1">
+                                <RadioButton GroupName="TvDisplay" Theme="{StaticResource SegButton}" Padding="4,5"
+                                             IsChecked="{Binding PreviewDisplay, Converter={StaticResource Equals}, ConverterParameter=Preview}"
+                                             Content="{Binding [TvPreview], Source={x:Static s:Loc.Instance}}" />
+                                <RadioButton GroupName="TvDisplay" Theme="{StaticResource SegButton}" Padding="4,5"
+                                             IsChecked="{Binding PreviewDisplay, Converter={StaticResource Equals}, ConverterParameter=Boxart}"
+                                             Content="{Binding [TvBoxart], Source={x:Static s:Loc.Instance}}" />
+                                <RadioButton GroupName="TvDisplay" Theme="{StaticResource SegButton}" Padding="4,5"
+                                             IsChecked="{Binding PreviewDisplay, Converter={StaticResource Equals}, ConverterParameter=Title}"
+                                             Content="{Binding [TvTitle], Source={x:Static s:Loc.Instance}}" />
+                                <RadioButton GroupName="TvDisplay" Theme="{StaticResource SegButton}" Padding="4,5"
+                                             IsChecked="{Binding PreviewDisplay, Converter={StaticResource Equals}, ConverterParameter=Snap}"
+                                             Content="{Binding [TvSnap], Source={x:Static s:Loc.Instance}}" />
+                            </UniformGrid>
+                        </Border>
+                        <StackPanel DockPanel.Dock="Bottom">
+                            <Button Theme="{StaticResource AccentButton}" Command="{Binding LaunchCommand}" Content="{Binding LaunchButtonText}"
+                                    MinHeight="50" FontSize="16" IsEnabled="{Binding HasSelection}" />
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Command="{Binding OpenPlaySettingsCommand}" CommandParameter="Game"
+                                        Content="{Binding [PlaySettingsButton], Source={x:Static s:Loc.Instance}}" IsEnabled="{Binding SelectedItem.IsOwned}" />
+                                <Button Grid.Column="2" Command="{Binding OpenFolderCommand}" Content="{Binding [OpenFolder], Source={x:Static s:Loc.Instance}}"
+                                        IsEnabled="{Binding SelectedItem.IsOwned}" />
+                            </Grid>
+                        </StackPanel>
+                        <!-- ROM情報：へこんだカード -->
+                        <ScrollViewer Margin="0,16,0,16" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      IsVisible="{Binding HasSelection}">
+                            <Grid DataContext="{Binding SelectedItem}">
+                                <ui:SoftInsetBorder Theme="{StaticResource SoftWell}" Padding="18,12,16,10">
+                                    <StackPanel TextElement.FontSize="13" TextElement.Foreground="{DynamicResource SubBrush}">
+                                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                        <Border Theme="{StaticResource InfoRow}" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <DockPanel>
+                                                <TextBlock Theme="{StaticResource InfoKey}" Text="{Binding [ColStatus], Source={x:Static s:Loc.Instance}}" />
+                                                <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Theme="{StaticResource InfoRow}" IsVisible="{Binding Publisher, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <DockPanel>
+                                                <TextBlock Theme="{StaticResource InfoKey}" Text="{Binding [InfoPublisher], Source={x:Static s:Loc.Instance}}" />
+                                                <TextBlock Text="{Binding Publisher}" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Theme="{StaticResource InfoRow}" IsVisible="{Binding Genre, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <DockPanel>
+                                                <TextBlock Theme="{StaticResource InfoKey}" Text="{Binding [InfoGenre], Source={x:Static s:Loc.Instance}}" />
+                                                <TextBlock Text="{Binding Genre}" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Theme="{StaticResource InfoRow}" IsVisible="{Binding ReleaseDate, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <DockPanel>
+                                                <TextBlock Theme="{StaticResource InfoKey}" Text="{Binding [InfoRelease], Source={x:Static s:Loc.Instance}}" />
+                                                <TextBlock Text="{Binding ReleaseDate}" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Theme="{StaticResource InfoRow}" IsVisible="{Binding Price, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <DockPanel>
+                                                <TextBlock Theme="{StaticResource InfoKey}" Text="{Binding [InfoPrice], Source={x:Static s:Loc.Instance}}" />
+                                                <TextBlock Text="{Binding Price}" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Theme="{StaticResource InfoRow}" IsVisible="{Binding CrcText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <DockPanel>
+                                                <TextBlock Theme="{StaticResource InfoKey}" Text="CRC" />
+                                                <TextBlock Text="{Binding CrcText}" FontFamily="{DynamicResource MonoFont}" />
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Theme="{StaticResource InfoRow}" IsVisible="{Binding CurrentFileName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <DockPanel>
+                                                <TextBlock Theme="{StaticResource InfoKey}" Text="{Binding [InfoFile], Source={x:Static s:Loc.Instance}}" />
+                                                <TextBlock Text="{Binding CurrentFileName}" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Theme="{StaticResource InfoRow}" IsVisible="{Binding Comment, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <DockPanel>
+                                                <TextBlock Theme="{StaticResource InfoKey}" Text="{Binding [InfoComment], Source={x:Static s:Loc.Instance}}" />
+                                                <TextBlock Text="{Binding Comment}" TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ui:SoftInsetBorder>
+                            </Grid>
+                        </ScrollViewer>
+                    </DockPanel>
+
+                    <!-- 整理：リネーム前後の比較 -->
+                    <StackPanel IsVisible="{Binding IsManageMode}">
+                        <ui:SoftInsetBorder Theme="{StaticResource SoftWell}" Padding="16"
+                                DataContext="{Binding SelectedItem}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [Before], Source={x:Static s:Loc.Instance}}" Theme="{StaticResource Muted}" FontSize="12" />
+                                <TextBlock Text="{Binding CurrentFileName}" Foreground="{DynamicResource SubBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                                <TextBlock Text="{Binding [After], Source={x:Static s:Loc.Instance}}" Theme="{StaticResource Muted}" FontSize="12" />
+                                <TextBlock Text="{Binding TargetText}" Foreground="{DynamicResource WarnFgBrush}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </ui:SoftInsetBorder>
+                        <TextBlock Text="{Binding [RenameNote], Source={x:Static s:Loc.Instance}}" Foreground="{DynamicResource SubBrush}"
+                                   TextWrapping="Wrap" LineHeight="24" Margin="0,14,0,0" FontSize="13" />
+
+                        <!-- DATに無いファイルの移動（機種ごと）。「リネーム」と同時に行い、「取り消し」で元に戻る -->
+                        <ui:SoftInsetBorder Theme="{StaticResource SoftWell}" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [UnknownSection], Source={x:Static s:Loc.Instance}}" Theme="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8" />
+                                <CheckBox IsChecked="{Binding MoveUnknown}" FontSize="13"
+                                          Content="{Binding [MoveUnknown], Source={x:Static s:Loc.Instance}}" />
+                                <DockPanel Margin="0,10,0,0">
+                                    <Button DockPanel.Dock="Right" Click="OnBrowseUnknown" Margin="8,0,0,0" Padding="12,4" MinHeight="34"
+                                            Content="{Binding [Browse], Source={x:Static s:Loc.Instance}}" />
+                                    <TextBox Text="{Binding UnknownFolder, UpdateSourceTrigger=LostFocus}" />
+                                </DockPanel>
+                                <ui:PortableMark Path="{Binding UnknownFolder, Mode=OneWay}" />
+                                <TextBlock Text="{Binding [UnknownHint], Source={x:Static s:Loc.Instance}}" Foreground="{DynamicResource MutedBrush}"
+                                           FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </ui:SoftInsetBorder>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- フッター -->
+        <Border Grid.Row="2" Background="{DynamicResource FooterBrush}" Padding="24,4,24,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <!-- 公式サイトの案内（GitHub から直接ダウンロードして、サイトを見ない人が多いので、いつも見える下の欄に置く） -->
+                <Button Grid.Column="2" Theme="{StaticResource LinkButton}" VerticalAlignment="Center" FontSize="12" Margin="18,0,0,0" Click="OnOfficialSite"
+                        Content="{Binding [OfficialSite], Source={x:Static s:Loc.Instance}}" ToolTip.Tip="https://jpemu-project.github.io/" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusText}" Theme="{StaticResource Muted}" FontSize="12" />
+                    <ProgressBar IsIndeterminate="True" Margin="0,6,0,0" MaxWidth="300" HorizontalAlignment="Left" Width="300"
+                                 IsVisible="{Binding IsBusy}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding [Footer], Source={x:Static s:Loc.Instance}}" Theme="{StaticResource Muted}" FontSize="12"
+                           IsVisible="{Binding !IsManageMode}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" IsVisible="{Binding IsManageMode}">
+                    <TextBlock Text="{Binding SelectedCountText}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <Button Command="{Binding RescanCommand}" Content="{Binding [Rescan], Source={x:Static s:Loc.Instance}}" Margin="0,0,8,0" />
+                    <Button Command="{Binding UndoCommand}" Content="{Binding [Undo], Source={x:Static s:Loc.Instance}}" Margin="0,0,8,0" />
+                    <Button Theme="{StaticResource AccentButton}" Command="{Binding RunRenameCommand}" Content="{Binding [RunRename], Source={x:Static s:Loc.Instance}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+    </LayoutTransformControl>
+    </Grid>
+</ui:AppWindow>
