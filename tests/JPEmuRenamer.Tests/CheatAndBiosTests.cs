@@ -73,7 +73,16 @@ public class CheatTests
     [InlineData("melondsds", "0209F4C8 000003E7", "0209F4C8 000003E7")]
     [InlineData("ppsspp", "_C0 無限 HP\n_L 0x2089F4C8 0x000003E7", "_C0 無限 HP+_L 0x2089F4C8 0x000003E7")]
     public void Codes_are_sent_in_the_form_the_core_reads(string core, string code, string expected) =>
-        Assert.Equal(new[] { expected }, CheatSupport.ForCore(core, new CheatEntry { Code = code }));
+        Assert.Equal(expected, string.Join("+", CheatSupport.ForCore(core, new CheatEntry { Code = code })));
+
+    // つないだ文字列が長い（数十行）と、コアの中の入れ物からあふれて落ちる
+    [Theory]
+    [InlineData("snes9x", "7E3EA2 9F")]
+    [InlineData("nestopia", "0075:09")]
+    [InlineData("picodrive", "FFF4A3:0063")]
+    [InlineData("mednafen_supergrafx", "1F0045:09")]
+    public void Cores_that_crash_on_long_text_get_short_codes(string core, string line) =>
+        Assert.All(CheatSupport.ForCore(core, new CheatEntry { Code = string.Join("\n", Enumerable.Repeat(line, 200)) }), c => Assert.True(c.Length < 20));
 
     [Fact]
     public void Cores_that_take_one_code_at_a_time_get_them_split() =>

@@ -26,7 +26,7 @@ public static class CheatSupport
     public const string Raw = "Raw";
 
     /// <param name="Formats">選べる形式（Raw は最後に必ず足す）</param>
-    /// <param name="SplitLines">true なら1行ずつ別のコードとして渡す（"+" でつないだ文字列を読めないコア）</param>
+    /// <param name="SplitLines">true なら1行ずつ別のコードとして渡す（"+" でつないだ文字列を読めないコアと、長い文字列（数十行）で落ちるコア）</param>
     private sealed record Info(string[] Formats, bool SplitLines = false);
 
     private static readonly Dictionary<string, Info> Cores = new(StringComparer.OrdinalIgnoreCase)
@@ -34,8 +34,8 @@ public static class CheatSupport
         // 任天堂
         ["mesen"] = new(new[] { GameGenie, ProActionReplay }),
         ["fceumm"] = new(new[] { GameGenie, ProActionReplay }),
-        ["nestopia"] = new(new[] { GameGenie, ProActionReplay }),
-        ["snes9x"] = new(new[] { GameGenie, ProActionReplay, GoldFinger }),
+        ["nestopia"] = new(new[] { GameGenie, ProActionReplay }, SplitLines: true),
+        ["snes9x"] = new(new[] { GameGenie, ProActionReplay, GoldFinger }, SplitLines: true),
         ["bsnes"] = new(new[] { GameGenie, ProActionReplay }, SplitLines: true),
         ["mesen-s"] = new(new[] { GameGenie, ProActionReplay }, SplitLines: true),
         ["mupen64plus_next"] = new(new[] { GameShark }),
@@ -49,13 +49,13 @@ public static class CheatSupport
         ["dolphin"] = new(new[] { Gecko, ActionReplay }),
         // セガ
         ["genesis_plus_gx"] = new(new[] { GameGenie, ProActionReplay }),
-        ["picodrive"] = new(new[] { GameGenie, ProActionReplay }),
+        ["picodrive"] = new(new[] { GameGenie, ProActionReplay }, SplitLines: true),
         ["mednafen_saturn"] = new(new[] { ProActionReplay }),
         ["yabause"] = new(new[] { ActionReplay }, SplitLines: true),
         ["kronos"] = new(new[] { ActionReplay }, SplitLines: true),
         // NEC
         ["mednafen_pce_fast"] = new(Array.Empty<string>()),
-        ["mednafen_supergrafx"] = new(Array.Empty<string>()),
+        ["mednafen_supergrafx"] = new(Array.Empty<string>(), SplitLines: true),
         // ソニー
         ["pcsx_rearmed"] = new(new[] { GameShark, ProActionReplay }),
         ["swanstation"] = new(new[] { GameShark }),
