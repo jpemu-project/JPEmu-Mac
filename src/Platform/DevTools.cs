@@ -92,6 +92,16 @@ internal static class DevTools
                 foreach (var t in top.GetVisualDescendants().OfType<TabControl>().Take(1)) t.SelectedIndex = int.Parse(arg);
                 await Task.Delay(400);
                 break;
+            case "cheatadd":
+            {
+                if (top is not CheatWindow) throw new InvalidOperationException("cheat window");
+                top.FindControl<TextBox>("CodeBox")!.Text = arg.Replace("|", "\n");
+                await Task.Delay(300);
+                var add = top.FindControl<Button>("AddButton")!;
+                Dispatcher.UIThread.Post(() => add.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)));
+                await Task.Delay(900);
+                break;
+            }
             case "dumplog": break;
             default: throw new ArgumentException(name);
         }

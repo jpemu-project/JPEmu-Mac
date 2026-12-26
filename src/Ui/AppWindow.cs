@@ -143,10 +143,11 @@ public static class MessageBox
     public static MessageBoxResult Show(string message, string title, MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.Information) =>
         Show(null, message, title, buttons, image);
 
-    public static MessageBoxResult Show(AppWindow? owner, string message, string title, MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.Information)
+    public static MessageBoxResult Show(AppWindow? owner, string message, string title, MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.Information,
+        MessageBoxResult defaultResult = MessageBoxResult.None)
     {
         if (!Dispatcher.UIThread.CheckAccess())
-            return Dispatcher.UIThread.Invoke(() => Show(owner, message, title, buttons, image));
+            return Dispatcher.UIThread.Invoke(() => Show(owner, message, title, buttons, image, defaultResult));
         var result = MessageBoxResult.None;
         var w = new AppWindow
         {
@@ -187,7 +188,10 @@ public static class MessageBox
         }
         switch (buttons)
         {
-            case MessageBoxButton.YesNo: Add("No", MessageBoxResult.No, false, true); Add("Yes", MessageBoxResult.Yes, true, false); break;
+            case MessageBoxButton.YesNo:
+                // 「いいえ」を勧めるときは、Enter でも「いいえ」になるようにする
+                bool no = defaultResult == MessageBoxResult.No;
+                Add("No", MessageBoxResult.No, no, true); Add("Yes", MessageBoxResult.Yes, !no, false); break;
             case MessageBoxButton.OKCancel: Add("Cancel", MessageBoxResult.Cancel, false, true); Add("Ok", MessageBoxResult.OK, true, false); break;
             default: Add("Ok", MessageBoxResult.OK, true, true); break;
         }
