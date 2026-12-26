@@ -106,6 +106,7 @@ public sealed partial class Loc
         ["CheatUnnamed"] = "(bez nazwy)",
         ["CheatRaw"] = "Raw (adres i wartość)",
         ["CheatNeedCode"] = "Wpisz kod.",
+        ["SystemFilesKept"] = "Zmieniono nazwę systemu. Poniższych plików nie udało się przenieść do folderu o nowej nazwie, więc pozostały na swoim miejscu.",
         ["CheatUnreadable"] = "Ten rdzeń nie może odczytać poniższych wierszy, więc nie zadziałają.\nSprawdź, czy nie zostały znaki takie jak „XX” i czy nie brakuje cyfr.\n\n{0}\n\nZapisać mimo to?",
         ["CheatNeedRom"] = "Dostępne dla posiadanych gier (ROM).",
         ["CheatNeedCore"] = "Dostępne dla systemów uruchamianych wbudowanym rdzeniem (nie zewnętrznym emulatorem).",

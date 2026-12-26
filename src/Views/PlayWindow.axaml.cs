@@ -328,8 +328,13 @@ public partial class PlayWindow : AppWindow
 
     // ---------- ホットキー ----------
 
+    /// <summary>メニューから開いた設定や改造コードの画面（出ていなければ null）</summary>
+    private AppWindow? openDialog;
+
     private void OnHotkey(string name)
     {
+        // 設定などを開いたままメニューを閉じると、ゲームが裏で動き出し、見えないメニューが操作を受けてしまう
+        if (openDialog != null) return;
         switch (name)
         {
             case "Menu":
@@ -483,8 +488,22 @@ public partial class PlayWindow : AppWindow
             ParentWindow = this
         };
         dlg.SettingsChanged += ApplyContextSettings;
-        dlg.ShowDialog();
+        ShowOverMenu(dlg);
         ApplyContextSettings();
+        ResumeMenuInput();
+    }
+
+    private void ShowOverMenu(AppWindow dlg)
+    {
+        openDialog = dlg;
+        try { dlg.ShowDialog(); }
+        finally { openDialog = null; }
+    }
+
+    /// <summary>メニューの操作を再開する（開いている間にゲームが終わったときなど、メニューが出ていなければ何もしない）</summary>
+    private void ResumeMenuInput()
+    {
+        if (closingRequested || !MenuLayer.IsVisible) return;
         navState.Clear();
         foreach (var k in new[] { "up", "down", "ok", "back" }) navState[k] = (true, DateTime.MaxValue);
         navTimer.Start();
@@ -494,10 +513,8 @@ public partial class PlayWindow : AppWindow
     private void OpenCheats()
     {
         navTimer.Stop();
-        new CheatWindow(context, session.Request.CoreName) { ParentWindow = this }.ShowDialog();
-        navState.Clear();
-        foreach (var k in new[] { "up", "down", "ok", "back" }) navState[k] = (true, DateTime.MaxValue);
-        navTimer.Start();
+        ShowOverMenu(new CheatWindow(context, session.Request.CoreName) { ParentWindow = this });
+        ResumeMenuInput();
     }
 
     /// <summary>どこかの改造コードの画面で、このゲームのコードが変わった</summary>
@@ -523,7 +540,7 @@ public partial class PlayWindow : AppWindow
     /// <summary>メニューをパッドやキーで操作する（押しっぱなしで連続して動く）</summary>
     private void OnNavTick(object? sender, EventArgs e)
     {
-        if (!IsActive) return;
+        if (!IsActive || !MenuLayer.IsVisible) return;
         var input = InputManager.Instance;
         var p1 = settings.Input?.Players.FirstOrDefault();
         bool Active(string control, params int[] keys) =>
@@ -574,6 +591,8 @@ public partial class PlayWindow : AppWindow
     {
         StopMouseCapture();
         closingRequested = true;
+        // 先に閉じないと、この画面だけが消えて、開いていた画面の終わりをいつまでも待ってしまう
+        openDialog?.Close();
         FrameClock.Tick -= OnRendering;
         navTimer.Stop();
         if (modeChanged)

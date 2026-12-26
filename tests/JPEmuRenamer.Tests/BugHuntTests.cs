@@ -1,0 +1,129 @@
+// JPEmu Renamer - SPDX-License-Identifier: GPL-3.0-or-later
+using JPEmuRenamer.Emulation;
+using JPEmuRenamer.Models;
+using JPEmuRenamer.Services;
+
+namespace JPEmuRenamer.Tests;
+
+/// <summary>機種の名前を変えても、セーブなどが見つかり、何も失われないこと</summary>
+public class SystemRenameTests
+{
+    private readonly AppSettings app = new();
+    private readonly List<string> problems = new();
+
+    private static void Write(string path, string text)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+    }
+
+    private SystemConfig Setup(TempDir t, string mode = "PerSystem", string name = "旧")
+    {
+        app.Play.SaveDir = Path.Combine(t.Path, "saves");
+        app.Play.StateDir = Path.Combine(t.Path, "states");
+        app.Play.ScreenshotDir = Path.Combine(t.Path, "shots");
+        app.Play.FolderMode = mode;
+        var sys = new SystemConfig { Name = name, Extensions = { ".nes" }, RomFolders = { Path.Combine(t.Path, "roms") } };
+        app.Systems.Add(sys);
+        return sys;
+    }
+
+    private void Rename(SystemConfig sys, string name, params string[] keys) => SystemFolders.Rename(app, sys, name, keys, problems);
+
+    [Theory]
+    [InlineData("PerSystem")]
+    [InlineData("PerGame")]
+    public void Saves_states_and_screenshots_are_found_after_renaming_the_system(string mode)
+    {
+        using var t = new TempDir();
+        var sys = Setup(t, mode);
+        var play = PlaySettings.Resolve(app.Play, sys.Play);
+        var rom = Path.Combine(t.Path, "roms", "g.nes");
+        var before = SaveFolders.Resolve(play, "旧", rom);
+        Write(Path.Combine(before.SaveDir, "g.srm"), "s");
+        Write(Path.Combine(before.SaveDir, "User", "card.raw"), "c");
+        Write(Path.Combine(before.StateDir, "g.state1"), "q");
+        Write(Path.Combine(before.ScreenshotDir, "g_20260101_000000.png"), "p");
+        Rename(sys, "新");
+        var after = SaveFolders.Resolve(play, "新", rom);
+        Assert.Equal("s", File.ReadAllText(Path.Combine(after.SaveDir, "g.srm")));
+        Assert.Equal("c", File.ReadAllText(Path.Combine(after.SaveDir, "User", "card.raw")));
+        Assert.Equal("q", File.ReadAllText(Path.Combine(after.StateDir, "g.state1")));
+        Assert.True(File.Exists(Path.Combine(after.ScreenshotDir, "g_20260101_000000.png")));
+        Assert.False(Directory.Exists(Path.Combine(t.Path, "saves", "旧")));
+        Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void Existing_files_are_never_overwritten_and_pairs_stay_together()
+    {
+        using var t = new TempDir();
+        var sys = Setup(t);
+        string S(string n, string f) => Path.Combine(t.Path, "saves", n, f);
+        Write(S("旧", "a.srm"), "old"); Write(S("旧", "a.rtc"), "oldclock"); Write(S("旧", "b.srm"), "b"); Write(S("旧", "same.srm"), "x");
+        Write(S("新", "a.srm"), "new"); Write(S("新", "same.srm"), "x");
+        Rename(sys, "新");
+        Assert.Equal("new", File.ReadAllText(S("新", "a.srm")));
+        Assert.Equal("old", File.ReadAllText(S("旧", "a.srm")));
+        Assert.Equal("oldclock", File.ReadAllText(S("旧", "a.rtc")));
+        Assert.False(File.Exists(S("新", "a.rtc")));
+        Assert.Equal("b", File.ReadAllText(S("新", "b.srm")));
+        Assert.False(File.Exists(S("旧", "same.srm")));
+        Assert.Contains(S("旧", "a.srm"), Assert.Single(problems));
+    }
+
+    [Fact]
+    public void Another_system_with_the_same_name_keeps_its_saves()
+    {
+        using var t = new TempDir();
+        var sys = Setup(t);
+        app.Systems.Add(new SystemConfig { Name = "旧" });
+        Write(Path.Combine(t.Path, "saves", "旧", "a.srm"), "a");
+        Rename(sys, "新");
+        Assert.True(File.Exists(Path.Combine(t.Path, "saves", "旧", "a.srm")));
+        Assert.True(File.Exists(Path.Combine(t.Path, "saves", "新", "a.srm")));
+    }
+
+    [Fact]
+    public void Roms_are_not_moved_when_the_save_folder_is_the_rom_folder()
+    {
+        using var t = new TempDir();
+        var sys = Setup(t);
+        app.Play.SaveDir = Path.Combine(t.Path, "roms");
+        Write(Path.Combine(t.Path, "roms", "旧", "a.nes"), "rom"); Write(Path.Combine(t.Path, "roms", "旧", "a.srm"), "s");
+        Rename(sys, "新");
+        Assert.True(File.Exists(Path.Combine(t.Path, "roms", "旧", "a.nes")));
+        Assert.False(File.Exists(Path.Combine(t.Path, "roms", "新", "a.nes")));
+        Assert.True(File.Exists(Path.Combine(t.Path, "roms", "新", "a.srm")));
+    }
+
+    [Fact]
+    public void Shared_folders_stay_and_renaming_back_brings_older_saves_back()
+    {
+        using var t = new TempDir();
+        var sys = Setup(t, "Shared");
+        Write(Path.Combine(t.Path, "saves", "a.srm"), "a"); Write(Path.Combine(t.Path, "saves", "旧", "x.srm"), "x");
+        Rename(sys, "新");
+        Assert.True(File.Exists(Path.Combine(t.Path, "saves", "a.srm")));
+        Assert.True(File.Exists(Path.Combine(t.Path, "saves", "旧", "x.srm")));
+        // 前の版で名前を変えた人：元の名前に戻してから、もう一度変えると、両方のセーブが新しい名前に集まる
+        app.Play.FolderMode = "PerSystem"; sys.Name = "新";
+        Write(Path.Combine(t.Path, "saves", "新", "y.srm"), "y");
+        Rename(sys, "旧"); sys.Name = "旧"; Rename(sys, "新");
+        Assert.True(File.Exists(Path.Combine(t.Path, "saves", "新", "x.srm")));
+        Assert.True(File.Exists(Path.Combine(t.Path, "saves", "新", "y.srm")));
+    }
+
+    [Fact]
+    public void Finder_files_are_not_reported_as_conflicts()
+    {
+        using var t = new TempDir();
+        var sys = Setup(t);
+        string S(string n, string f) => Path.Combine(t.Path, "saves", n, f);
+        Write(S("旧", ".DS_Store"), "1"); Write(S("新", ".DS_Store"), "2"); Write(S("旧", "a.srm"), "a");
+        Rename(sys, "新");
+        Assert.Empty(problems);
+        Assert.Equal("a", File.ReadAllText(S("新", "a.srm")));
+        Assert.Equal("2", File.ReadAllText(S("新", ".DS_Store")));
+    }
+}

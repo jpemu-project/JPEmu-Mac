@@ -106,6 +106,7 @@ public sealed partial class Loc
         ["CheatUnnamed"] = "(tanpa nama)",
         ["CheatRaw"] = "Raw (alamat dan nilai)",
         ["CheatNeedCode"] = "Masukkan kode.",
+        ["SystemFilesKept"] = "Nama sistem telah diubah. Berkas berikut tidak dapat dipindahkan ke folder dengan nama baru, jadi tetap di tempat semula.",
         ["CheatUnreadable"] = "Core ini tidak dapat membaca baris berikut, jadi tidak akan berpengaruh.\nPeriksa apakah masih ada tanda seperti \"XX\" atau digit yang kurang.\n\n{0}\n\nTetap simpan?",
         ["CheatNeedRom"] = "Tersedia untuk game yang Anda miliki (ROM).",
         ["CheatNeedCore"] = "Tersedia untuk sistem yang dimainkan dengan core bawaan (bukan emulator eksternal).",

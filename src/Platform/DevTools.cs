@@ -102,6 +102,34 @@ internal static class DevTools
                 await Task.Delay(900);
                 break;
             }
+            case "call":
+            {
+                // 遊ぶ画面の処理を直接呼ぶ（call=OnHotkey:Menu など）
+                var play = App.Windows.OfType<PlayWindow>().Last();
+                var c = arg.Split(':', 2);
+                var m = typeof(PlayWindow).GetMethod(c[0], System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+                Dispatcher.UIThread.Post(() => m.Invoke(play, c.Length > 1 ? new object[] { c[1] } : null));
+                await Task.Delay(900);
+                break;
+            }
+            case "closeplay": Dispatcher.UIThread.Post(() => App.Windows.OfType<PlayWindow>().Last().Close()); await Task.Delay(1500); break;
+            case "rename":
+            {
+                // 機種の編集で名前だけを変えて OK を押したのと同じ
+                var edit = vm.EditSystemDialog;
+                vm.EditSystemDialog = c => { c!.Name = arg; return (c, false); };
+                await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)vm.EditSystemCommand).ExecuteAsync(null);
+                vm.EditSystemDialog = edit;
+                await Task.Delay(1500);
+                break;
+            }
+            case "playstate":
+            {
+                var play = App.Windows.OfType<PlayWindow>().LastOrDefault();
+                object? F(string f) => typeof(PlayWindow).GetField(f, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(play);
+                AppLog.Write(arg + " " + (play == null ? "閉じている" : "メニュー=" + play.FindControl<Control>("MenuLayer")!.IsVisible + " 操作=" + ((DispatcherTimer)F("navTimer")!).IsEnabled + " 停止=" + ((Emulation.EmulatorSession)F("session")!).MenuPaused + " 窓=" + string.Join(",", App.Windows.Where(w => w.IsVisible).Select(w => w.GetType().Name))));
+                break;
+            }
             case "dumplog": break;
             default: throw new ArgumentException(name);
         }

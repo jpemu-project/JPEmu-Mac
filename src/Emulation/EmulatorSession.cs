@@ -277,6 +277,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
     /// 前のゲームが終わりきる前に次を始めることがあるので、セッションごとに持つ
     /// </summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<EmulatorSession, string> Playing = new();
+    public static bool AnyPlaying => !Playing.IsEmpty;
     public static bool IsPlaying(string romPath) => Playing.Values.Any(p => string.Equals(p, romPath, StringComparison.OrdinalIgnoreCase));
 
     private string SramPath => System.IO.Path.Combine(SaveDir, RomBaseName + ".srm");
