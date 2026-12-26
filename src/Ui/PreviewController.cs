@@ -303,12 +303,18 @@ public sealed class PreviewController
         var s = session;
         session = null;
         bitmap = null;
+        picture = null;
         if (s != null)
         {
             s.Stop();
             s.Dispose();
         }
     }
+
+    /// <summary>いま出している画面の、コアから届いたままの大きさと向き・縦横比（保存に使う）</summary>
+    private (int w, int h, uint rotation, double aspect) shown;
+    /// <summary>bitmap を、正しい縦横比で描くためのもの</summary>
+    private ShapedImage? picture;
 
     private void OnRendering()
     {
@@ -327,14 +333,19 @@ public sealed class PreviewController
         }
 
         if (!s.TryGetFrame(ref frame, out var w, out var h, ref serial)) return;
+        // 縦画面のゲームは起こし、遊ぶ画面と同じ縦横比で見せる
+        shown = (w, h, s.Rotation, s.PictureAspect);
+        (var pixels, w, h) = Snapshots.Upright(frame, w, h, shown.rotation);
+        double shape = Snapshots.DpiX(w, h, shown.aspect) / 96;
         if (bitmap == null || bitmap.PixelSize.Width != w || bitmap.PixelSize.Height != h)
-            bitmap = new WriteableBitmap(new PixelSize(w, h), new Vector(96, 96), Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Opaque);
+            (bitmap, picture) = (new WriteableBitmap(new PixelSize(w, h), new Vector(96, 96), Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Opaque), null);
+        if (picture == null || Math.Abs(picture.Shape - shape) > 0.005) picture = new ShapedImage(bitmap, shape);
         using (var fb = bitmap.Lock())
-            for (int y = 0; y < h; y++) System.Runtime.InteropServices.Marshal.Copy(frame, y * w, fb.Address + y * fb.RowBytes, w);
+            for (int y = 0; y < h; y++) System.Runtime.InteropServices.Marshal.Copy(pixels, y * w, fb.Address + y * fb.RowBytes, w);
         image.InvalidateVisual();
-        if (image.Source != bitmap)
+        if (image.Source != picture)
         {
-            image.Source = bitmap;
+            image.Source = picture;
             text.Text = "";
             saveButton.IsVisible = true;
         }
@@ -343,11 +354,10 @@ public sealed class PreviewController
     /// <summary>いま流れている画面を、このタイトルのスナップショットとして保存する</summary>
     public bool SaveCurrentFrame()
     {
-        if (bitmap == null || snapshotPath == null || image.Source != bitmap) return false;
-        int w = bitmap.PixelSize.Width, h = bitmap.PixelSize.Height;
+        if (bitmap == null || snapshotPath == null || picture == null || image.Source != picture) return false;
+        var (w, h, rotation, aspect) = shown;
         if (frame.Length < w * h) return false;
-        var pixels = frame.AsSpan(0, w * h).ToArray();
-        Snapshots.Save(snapshotPath, pixels, w, h);
+        Snapshots.Save(snapshotPath, frame, w, h, rotation, aspect);
         snapshot = Snapshots.Load(snapshotPath);
         return true;
     }

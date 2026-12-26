@@ -127,3 +127,74 @@ public class SystemRenameTests
         Assert.Equal("2", File.ReadAllText(S("新", ".DS_Store")));
     }
 }
+
+public class ScreenshotTests
+{
+    [Fact]
+    public void Pictures_are_turned_upright_like_the_play_window()
+    {
+        // 1 2 3
+        // 4 5 6
+        var src = new[] { 1, 2, 3, 4, 5, 6 };
+        var (p1, w1, h1) = Snapshots.Upright(src, 3, 2, 1);
+        Assert.Equal((2, 3), (w1, h1));
+        Assert.Equal(new[] { 3, 6, 2, 5, 1, 4 }, p1);
+        Assert.Equal(new[] { 6, 5, 4, 3, 2, 1 }, Snapshots.Upright(src, 3, 2, 2).Pixels);
+        Assert.Equal(new[] { 4, 1, 5, 2, 6, 3 }, Snapshots.Upright(src, 3, 2, 3).Pixels);
+        Assert.Same(src, Snapshots.Upright(src, 3, 2, 0).Pixels);
+    }
+
+    [Fact]
+    public void Saved_picture_keeps_its_pixels_and_shows_in_the_right_shape()
+    {
+        using var t = new TempDir();
+        var p = Path.Combine(t.Path, "a.png");
+        Snapshots.Save(p, new int[256 * 224], 256, 224, 0, 4.0 / 3.0);
+        var png = File.ReadAllBytes(p);
+        using var img = SkiaSharp.SKBitmap.Decode(png);
+        Assert.Equal((256, 224), (img.Width, img.Height));
+        Assert.Equal(4.0 / 3.0, 256 / Snapshots.PixelShape(png) / 224, 2);
+        Assert.Equal(1, Snapshots.PixelShape(new byte[40]));
+        Assert.Equal(96, Snapshots.DpiX(224, 144, 224.0 / 144));
+    }
+
+    [Fact]
+    public void Newest_screenshot_of_the_game_is_shown_unless_a_named_picture_exists()
+    {
+        using var t = new TempDir();
+        var sys = new SystemConfig { Name = "S" };
+        var item = new GameItem(MatchStatus.NotInDat, "Game", null, new RomFile { Path = Path.Combine(t.Path, "Game.nes") }, "", null, false);
+        string Put(string n) => t.File("S/" + n, new byte[] { 1 });
+        Put("Game_20260101_000000.png");
+        var second = Put("Game_20260102_000000_2.png");
+        Put("Game_20260102_000000.png"); Put("Game_2_20270101_000000.png"); Put("Game_note.png");
+        Assert.Equal(Path.GetFullPath(second), Path.GetFullPath(Snapshots.OwnShotFor(t.Path, sys, item)!));
+        var own = Put("Game.png");
+        Assert.Equal(Path.GetFullPath(own), Path.GetFullPath(Snapshots.OwnShotFor(t.Path, sys, item)!));
+    }
+
+    [Fact]
+    public void Screenshots_in_the_same_second_get_different_names()
+    {
+        using var t = new TempDir();
+        var names = Enumerable.Range(0, 4).Select(_ => { var p = Snapshots.NewScreenshotPath(t.Path, "g"); File.WriteAllText(p, ""); return p; }).ToList();
+        Assert.Equal(4, names.Distinct().Count());
+    }
+
+    [Fact]
+    public void Vertical_wonderswan_games_are_recognized()
+    {
+        using var t = new TempDir();
+        bool Portrait(byte first, byte flags, int size = 64)
+        {
+            var b = new byte[size];
+            if (size >= 16) { b[^16] = first; b[^4] = flags; }
+            return WonderSwan.IsPortrait(t.File("a.ws", b));
+        }
+        Assert.True(Portrait(0xEA, 0x05));
+        Assert.False(Portrait(0xEA, 0x04));
+        Assert.False(Portrait(0x00, 0x05));
+        Assert.False(Portrait(0, 0, 8));
+        Assert.False(WonderSwan.IsPortrait(Path.Combine(t.Path, "none.ws")));
+    }
+}

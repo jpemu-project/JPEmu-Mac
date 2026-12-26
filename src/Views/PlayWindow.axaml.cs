@@ -112,15 +112,7 @@ public partial class PlayWindow : AppWindow
     }
 
     /// <summary>表示するときの縦横比（設定と回転を反映）</summary>
-    private double DisplayAspect()
-    {
-        double a = settings.Aspect switch
-        {
-            "4:3" => 4.0 / 3.0,
-            _ => session.AspectRatio > 0 ? session.AspectRatio : (double)Math.Max(1, frameW) / Math.Max(1, frameH)
-        };
-        return session.Rotation % 2 == 1 ? 1 / a : a;
-    }
+    private double DisplayAspect() => session.PictureAspectFor(settings.Aspect);
 
     private void UpdateLayoutSize()
     {
@@ -359,11 +351,7 @@ public partial class PlayWindow : AppWindow
         if (Screen.Capture() is not { } shot) return;
         try
         {
-            Directory.CreateDirectory(session.ScreenshotDir);
-            var path = System.IO.Path.Combine(session.ScreenshotDir,
-                Matcher.SafeFileName(session.RomBaseName) + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png");
-            using (var bmp = Snapshots.Picture(shot.pixels, shot.w, shot.h))
-            using (var fs = File.Create(path)) bmp.Save(fs);
+            Snapshots.Save(Snapshots.NewScreenshotPath(session.ScreenshotDir, session.RomBaseName), shot.pixels, shot.w, shot.h, session.Rotation, DisplayAspect());
             ShowOsd(Loc.T("MsgScreenshot"));
         }
         catch (Exception ex)

@@ -94,7 +94,7 @@ public static class SystemFolders
     }
 
     /// <summary>このアプリが撮ったスクリーンショットか（ROM名_日付_時刻.png）</summary>
-    private static bool IsScreenshot(string file) => Regex.IsMatch(file, @"_\d{8}_\d{6}\.png$", RegexOptions.IgnoreCase);
+    private static bool IsScreenshot(string file) => Regex.IsMatch(file, @"_\d{8}_\d{6}(_\d+)?\.png$", RegexOptions.IgnoreCase);
 
     /// <summary>Finder が勝手に作る隠しファイルか（どのフォルダにもあるので、ぶつかったと知らせない）</summary>
     private static bool IsFinderFile(string file) => Path.GetFileName(file) is ".DS_Store" or ".localized";

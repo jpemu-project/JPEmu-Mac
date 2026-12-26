@@ -61,6 +61,8 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
     private long frameSerial;
 
     // 入力
+    /// <summary>縦に持って遊ぶワンダースワンのゲームか（向きを自分で選んでいなければ、縦で始める）</summary>
+    private bool portraitCartridge;
     private readonly ushort[] padMask = new ushort[4];
     private readonly short[,] analog = new short[4, 4];
     private readonly Dictionary<string, bool> hotkeyPrev = new();
@@ -232,6 +234,24 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
     public int BaseWidth { get; private set; } = 256;
     public int BaseHeight { get; private set; } = 240;
     public uint Rotation { get; private set; }
+
+    /// <summary>正しい向きにしたときの縦横比（設定と回転を反映）</summary>
+    public double PictureAspect => PictureAspectFor(settings.Aspect);
+
+    /// <summary>
+    /// 遊ぶ画面は、変えたばかりの設定を渡す（この中の settings は少し遅れて変わるので、待つと画面にすぐ出ない）
+    /// </summary>
+    public double PictureAspectFor(string? aspect)
+    {
+        double a = aspect == "4:3" ? 4.0 / 3.0
+            : AspectRatio > 0 ? AspectRatio : (double)Math.Max(1, frontW) / Math.Max(1, frontH);
+        if (Rotation % 2 == 0) return a;
+        // 縦横比は回す前の向きで伝えるのが libretro の決まり。ただしワンダースワンと Lynx のコアは回したあとの値を伝えるので、
+        // そのまま使ったときだけ画素が正方形になるなら、逆にしない
+        double shape = (double)Math.Max(1, frontW) / Math.Max(1, frontH);
+        bool turned = Math.Abs(a * shape - 1) < 0.03 && Math.Abs(a / shape - 1) > 0.2;
+        return turned ? a : 1 / a;
+    }
     public string CoreDisplayName { get; private set; } = "";
 
     /// <summary>コアの読み込みが終わって動き始めた</summary>
@@ -460,6 +480,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
         }
         if (req.Preview == null) WriteDolphinCheats();
         byte[]? data = core.NeedFullpath ? null : File.ReadAllBytes(loadPath);
+        portraitCartridge = req.CoreName == "mednafen_wswan" && WonderSwan.IsPortrait(loadPath);
         if (!core.LoadGame(loadPath, data))
         {
             error = useHw && gl == null ? Loc.T("HwNotSupported") : Loc.F("LoadGameFailed", CoreDisplayName);
@@ -919,6 +940,8 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
 
     // ---------- ホットキー ----------
 
+    private long resetPressedAt = long.MinValue / 2;
+
     private void HandleHotkeys()
     {
         var hk = settings.Input?.Hotkeys;
@@ -949,7 +972,20 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
                 case "LoadState": LoadState(Slot); break;
                 case "SlotPrev": ChangeSlotNow(-1); break;
                 case "SlotNext": ChangeSlotNow(1); break;
-                case "Reset": core?.Reset(); Message?.Invoke(Loc.T("MsgReset")); break;
+                case "Reset":
+                    // 1つのキーで進み具合が消えないように、続けて2回押したときだけリセットする
+                    if (Environment.TickCount64 - resetPressedAt < 3000)
+                    {
+                        resetPressedAt = long.MinValue / 2;
+                        core?.Reset();
+                        Message?.Invoke(Loc.T("MsgReset"));
+                    }
+                    else
+                    {
+                        resetPressedAt = Environment.TickCount64;
+                        Message?.Invoke(Loc.T("MsgResetAgain"));
+                    }
+                    break;
                 case "Pause":
                     Paused = !Paused;
                     Message?.Invoke(Paused ? Loc.T("MsgPaused") : Loc.T("MsgResumed"));
@@ -1115,16 +1151,16 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
             // パッドの同時押しのホットキー（メニューの Back＋Start など）を押している間は、そのパッドのボタンをゲームに送らない
             if (mask != 0 && PadComboHeld(p)) mask = 0;
             padMask[p] = mask;
-            analog[p, 0] = input.Stick(p, InputProfile.AxisLeftX);
-            analog[p, 1] = input.Stick(p, InputProfile.AxisLeftY);
-            analog[p, 2] = input.Stick(p, InputProfile.AxisRightX);
-            analog[p, 3] = input.Stick(p, InputProfile.AxisRightY);
+            analog[p, 0] = input.Stick(p, InputProfile.AxisLeftX, profile.Players.ElementAtOrDefault(p));
+            analog[p, 1] = input.Stick(p, InputProfile.AxisLeftY, profile.Players.ElementAtOrDefault(p));
+            analog[p, 2] = input.Stick(p, InputProfile.AxisRightX, profile.Players.ElementAtOrDefault(p));
+            analog[p, 3] = input.Stick(p, InputProfile.AxisRightY, profile.Players.ElementAtOrDefault(p));
         }
     }
 
     private bool PadComboHeld(int player) =>
         player == 0 && settings.Input?.Hotkeys is { } hk
-        && hk.Values.Any(list => list.Any(b => b.Kind == "Button" && b.With > 0 && input.IsActive(b, 0)));
+        && hk.Values.Any(list => list.Any(b => b.Kind is "Button" or "JoyButton" && b.With > 0 && input.IsActive(b, 0)));
 
     /// <summary>InputProfile.Controls の並び → libretro のボタン番号</summary>
     private static int ControlToRetro(int index) => index switch
@@ -1208,6 +1244,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
     public string? GetOptionValue(string key) =>
         AnyCheatOn && CheatSupport.RequiredOption(req.CoreName, key) is string forced ? forced :
         settings.CoreOptions != null && settings.CoreOptions.TryGetValue(key, out var v) ? v
+        : portraitCartridge && key == WonderSwan.RotateOption ? "portrait"
         : CoreCatalog.DefaultCoreOption(req.System, req.CoreName, key);
 
     public bool ConsumeOptionsChanged()

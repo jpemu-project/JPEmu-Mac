@@ -112,6 +112,17 @@ internal static class DevTools
                 await Task.Delay(900);
                 break;
             }
+            case "text": { var t = arg.Split(':', 2); top.FindControl<TextBox>(t[0])!.Text = t[1]; await Task.Delay(400); break; }
+            case "topcall":
+            {
+                // いちばん前の画面の処理を呼ぶ（topcall=OnOk、topcall=SetHotkey:Pause:88 など）
+                var c = arg.Split(':');
+                var m = top.GetType().GetMethod(c[0], System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+                var args = c.Length == 3 ? new object?[] { c[1], true, Models.InputBinding.Key(int.Parse(c[2])) } : new object?[m.GetParameters().Length];
+                Dispatcher.UIThread.Post(() => m.Invoke(top, args));
+                await Task.Delay(900);
+                break;
+            }
             case "closeplay": Dispatcher.UIThread.Post(() => App.Windows.OfType<PlayWindow>().Last().Close()); await Task.Delay(1500); break;
             case "rename":
             {
@@ -177,8 +188,7 @@ internal static class DevTools
         var px = new int[r.R * r.B];
         System.Runtime.InteropServices.Marshal.Copy(bits, px, 0, px.Length);
         SelectObject(dc, old); DeleteObject(hb); DeleteDC(dc); ReleaseDC(IntPtr.Zero, screen);
-        using var bmp = Snapshots.Picture(px, r.R, r.B);
-        bmp.Save(System.IO.Path.Combine(Out, name + ".png"));
+        Snapshots.Save(System.IO.Path.Combine(Out, name + ".png"), px, r.R, r.B, 0, 0);
     }
 
     private struct Rc { public int L, T, R, B; }
