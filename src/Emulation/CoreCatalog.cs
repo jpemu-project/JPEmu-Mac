@@ -163,6 +163,17 @@ public static class CoreCatalog
 
     public static bool UsesMouse(string coreName) => MouseCores.Contains(coreName);
 
+    /// <summary>
+    /// つなぐコントローラーの種類（libretro の番号）。PS1 は、ふつうのパッドのままだとスティックがゲームに届かないので、
+    /// デュアルショックにする。番号はコアごとに違う（swanstation の 517 は別のコントローラー）
+    /// </summary>
+    public static uint PadDevice(string coreName) => coreName.ToLowerInvariant() switch
+    {
+        "pcsx_rearmed" => 517,
+        "swanstation" => 261,
+        _ => Retro.DeviceJoypad
+    };
+
     /// <summary>機種名 → コアの候補（先頭が既定）と、必要なBIOSの説明</summary>
     private static readonly Dictionary<string, (string[] cores, string bios)> BySystem = new()
     {

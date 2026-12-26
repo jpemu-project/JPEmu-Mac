@@ -465,7 +465,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
             return false;
         }
 
-        for (uint p = 0; p < 4; p++) core.SetControllerPortDevice(p, Retro.DeviceJoypad);
+        for (uint p = 0; p < 4; p++) core.SetControllerPortDevice(p, CoreCatalog.PadDevice(req.CoreName));
         ApplyAvInfo(core.AvInfo);
 
         // パソコン系の機種：キーボードはそのままゲームに送る（メニューは F12、全画面は F11）

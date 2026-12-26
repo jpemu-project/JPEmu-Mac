@@ -156,4 +156,10 @@ public class MenuButtonTests
         Assert.False(p.MigrateMenuButton());
         Assert.Equal(InputProfile.PadRStick, Assert.Single(p.Hotkeys["Menu"]).Code);
     }
+
+    [Theory]
+    [InlineData("pcsx_rearmed", 517u)]
+    [InlineData("swanstation", 261u)]
+    [InlineData("snes9x", 1u)]
+    public void PS1はスティックの効くコントローラーをつなぐ(string core, uint device) => Assert.Equal(device, CoreCatalog.PadDevice(core));
 }
