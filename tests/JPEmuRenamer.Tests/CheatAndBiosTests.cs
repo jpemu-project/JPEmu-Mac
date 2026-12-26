@@ -73,20 +73,44 @@ public class CheatTests
     [InlineData("melondsds", "0209F4C8 000003E7", "0209F4C8 000003E7")]
     [InlineData("ppsspp", "_C0 無限 HP\n_L 0x2089F4C8 0x000003E7", "_C0 無限 HP+_L 0x2089F4C8 0x000003E7")]
     public void Codes_are_sent_in_the_form_the_core_reads(string core, string code, string expected) =>
-        Assert.Equal(expected, string.Join("+", CheatSupport.ForCore(core, new CheatEntry { Code = code })));
-
-    // つないだ文字列が長い（数十行）と、コアの中の入れ物からあふれて落ちる
-    [Theory]
-    [InlineData("snes9x", "7E3EA2 9F")]
-    [InlineData("nestopia", "0075:09")]
-    [InlineData("picodrive", "FFF4A3:0063")]
-    [InlineData("mednafen_supergrafx", "1F0045:09")]
-    public void Cores_that_crash_on_long_text_get_short_codes(string core, string line) =>
-        Assert.All(CheatSupport.ForCore(core, new CheatEntry { Code = string.Join("\n", Enumerable.Repeat(line, 200)) }), c => Assert.True(c.Length < 20));
+        Assert.Equal(new[] { expected }, CheatSupport.ForCore(core, new CheatEntry { Code = code }));
 
     [Fact]
     public void Cores_that_take_one_code_at_a_time_get_them_split() =>
         Assert.Equal(new[] { "7E3EA29F", "7E3EA386" }, CheatSupport.ForCore("mesen-s", new CheatEntry { Code = "7E3EA2 9F 7E3EA3 86" }));
+
+    // 256文字以上をまとめて渡すと、コアごと落ちる（snes9x・nestopia・picodrive）
+    [Theory]
+    [InlineData("snes9x", "7E10{0:X2} 11", 250)]
+    [InlineData("nestopia", "03{0:X2}:11", 250)]
+    [InlineData("picodrive", "FFF1{0:X2}:0011", 250)]
+    [InlineData("melonds", "020000{0:X2} 00000011", 1000)]
+    public void Long_cheats_are_sent_in_parts_the_core_can_hold(string core, string line, int max)
+    {
+        var code = string.Join("\n", Enumerable.Range(0, 200).Select(i => string.Format(line, i)));
+        var parts = CheatSupport.ForCore(core, new CheatEntry { Code = code }).ToList();
+        Assert.True(parts.Count > 1);
+        Assert.All(parts, p => Assert.True(p.Length <= max));
+        Assert.Equal(200, parts.Sum(p => p.Split('+').Length));
+    }
+
+    [Fact]
+    public void Genesis_core_never_gets_more_codes_than_it_can_hold()
+    {
+        var code = string.Join("\n", Enumerable.Range(0, 100).Select(i => $"FFF1{i:X2}:0011"));
+        var list = new[] { new CheatEntry { Enabled = true, Code = code }, new CheatEntry { Enabled = false, Code = code }, new CheatEntry { Enabled = true, Code = code } };
+        Assert.Equal(149, CheatSupport.AllForCore("genesis_plus_gx", list).Sum(s => s.Split('+').Length));
+        Assert.Equal(200, CheatSupport.AllForCore("picodrive", list).Sum(s => s.Split('+').Length));
+    }
+
+    [Fact]
+    public void Conditional_lines_stay_with_the_line_they_guard()
+    {
+        var n64 = string.Join("\n", Enumerable.Range(0, 99).Select(_ => "8009C6E4 0001").Append("D009C6E4 0001").Append("8009C6E5 0063"));
+        Assert.Equal("D009C6E4 0001+8009C6E5 0063", CheatSupport.ForCore("mupen64plus_next", new CheatEntry { Code = n64 }).Last());
+        var ds = string.Join("\n", Enumerable.Range(0, 48).Select(_ => "02000000 00000001").Append("52000000 00000001").Append("02000004 00000001").Append("D2000000 00000000"));
+        Assert.StartsWith("52000000", CheatSupport.ForCore("melonds", new CheatEntry { Code = ds }).Last());
+    }
 
     [Fact]
     public void Lines_the_core_cannot_read_are_reported()
