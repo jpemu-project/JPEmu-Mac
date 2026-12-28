@@ -232,6 +232,8 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
 
     /// <summary>いま倍速で進めているか（押している間だけ、または入・切の切り替え）</summary>
     public bool FastForwarding { get; private set; }
+    /// <summary>コアに伝える値。DOSBox Pure は、これを見ると自分でも時間を早め、選んだ速さと合わなくなるので伝えない</summary>
+    bool IRetroHost.FastForwarding => FastForwarding && !req.CoreName.StartsWith("dosbox", StringComparison.OrdinalIgnoreCase);
     /// <summary>入・切の切り替えで倍速にしているか（メニューの表示に使う）</summary>
     public bool FastToggled { get; private set; }
     /// <summary>倍速の速さ（2 / 3 / 4 倍。0 は最速）。はじめは設定の値で、メニューから変えるとこのゲームを閉じるまで続く</summary>
@@ -240,6 +242,8 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
     private bool fastHeld;
     /// <summary>このコマは画面に出さない（倍速の間は、画面の更新より多いコマを写さずに軽くする）</summary>
     private bool skipVideo;
+    /// <summary>絵が変わらないコマで何も送ってこないコア。新しい絵を省くと、次に変わるまで古い絵が残るので省かない</summary>
+    private bool sendsEmptyFrames;
 
     private static int FastSpeedOf(PlaySettings s) => s.FastSpeed is int n and >= 2 ? Math.Min(n, 4) : s.FastSpeed == null ? 2 : 0;
 
@@ -773,8 +777,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
             if (vsync)
             {
                 // 画面の更新に合わせる（音のずれは音ずれ補正で吸収する）
-                if (!VBlank.WaitOne(40)) WaitFrame(sw, ref next);
-                else next = sw.Elapsed.TotalSeconds;
+                WaitDisplay(sw, ref next);
             }
             else if (audio is { IsPlaying: true } && settings.RateControl == true)
             {
@@ -830,6 +833,27 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
             }
 
             if (p.Speed > 0) WaitFrame(sw, ref next, Fps * p.Speed);
+        }
+    }
+
+    /// <summary>
+    /// 画面の更新に合わせて1コマ待つ。更新の知らせが遅いとき（窓が隠れている、画面が消えている、パソコンが忙しい）は、
+    /// 待ち続けるとゲームまで遅くなるので、時計で進める。予定の時刻は、知らせのほうへ少しずつ寄せる
+    /// </summary>
+    private void WaitDisplay(Stopwatch sw, ref double next)
+    {
+        double frame = 1.0 / Fps;
+        next += frame;
+        double now = sw.Elapsed.TotalSeconds;
+        if (next < now - 0.1) next = now; // 大きく遅れたら追いつこうとしない
+        while (true)
+        {
+            double limit = next + frame / 4 - sw.Elapsed.TotalSeconds;
+            if (limit <= 0 || !VBlank.WaitOne(TimeSpan.FromSeconds(limit))) return;
+            now = sw.Elapsed.TotalSeconds;
+            if (now < next - frame / 2) continue; // 前のコマのぶんの、遅れて届いた知らせ
+            next += Math.Clamp(now - next, -0.0002, 0.0002);
+            return;
         }
     }
 
@@ -1077,9 +1101,13 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
 
     public void OnVideo(IntPtr data, uint width, uint height, nuint pitch)
     {
-        if (data == IntPtr.Zero || width == 0 || height == 0) return; // 前のフレームをそのまま使う
+        if (data == IntPtr.Zero || width == 0 || height == 0) // 前のフレームをそのまま使う
+        {
+            sendsEmptyFrames = true;
+            return;
+        }
         if (!publishFrames) return; // プレビューで冒頭を飛ばしている間は変換もしない
-        if (skipVideo) return;
+        if (skipVideo && !sendsEmptyFrames) return;
         int w = (int)width, h = (int)height;
         if (backBuffer.Length < w * h) backBuffer = new int[w * h];
 

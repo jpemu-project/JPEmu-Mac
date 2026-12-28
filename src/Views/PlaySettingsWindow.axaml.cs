@@ -455,6 +455,8 @@ public partial class PlaySettingsWindow : AppWindow
     {
         if (Layer.Input == null) Layer.Input = (Inherited.Input ?? InputProfile.CreateDefault()).Clone();
         while (Layer.Input.Players.Count < 4) Layer.Input.Players.Add(new PlayerMap());
+        // 前の版で保存した割り当てには倍速の入・切が無い。足しておかないと、キーかパッドの片方を変えたときに、もう片方が消える
+        Layer.Input.AddMissingHotkeys();
         return Layer.Input;
     }
 
