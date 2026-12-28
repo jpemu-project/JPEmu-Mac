@@ -157,7 +157,7 @@ internal static class DevTools
                 long from = Convert.ToInt64(S("frameCount")), shown = Convert.ToInt64(S("frameSerial"));
                 await Task.Delay(2000);
                 double sec = sw.Elapsed.TotalSeconds;
-                AppLog.Write($"{arg} 速さ={(Convert.ToInt64(S("frameCount")) - from) / sec / ses.Fps:0.00}倍 写したコマ={(Convert.ToInt64(S("frameSerial")) - shown) / sec:0}/秒 印={(play.FindControl<Control>("FastBorder")!.IsVisible ? play.FindControl<TextBlock>("FastText")!.Text : "なし")} 音の残り={((Emulation.AudioOutput?)S("audio"))?.BufferedMs:0}ms");
+                AppLog.Write($"{arg} 速さ={(Convert.ToInt64(S("frameCount")) - from) / sec / ses.Fps:0.00}倍 写したコマ={(Convert.ToInt64(S("frameSerial")) - shown) / sec:0}/秒 印={(play.FindControl<Control>("SpeedBorder")!.IsVisible ? play.FindControl<TextBlock>("SpeedText")!.Text : "なし")} 音の残り={((Emulation.AudioOutput?)S("audio"))?.BufferedMs:0}ms");
                 break;
             }
             case "menu":
@@ -169,6 +169,22 @@ internal static class DevTools
                 Dispatcher.UIThread.Post(() => typeof(PlayWindow).GetMethod("ActivateMenuItem", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(play, null));
                 await Task.Delay(400);
                 AppLog.Write("メニュー：" + list.SelectedItem + " 選択=" + list.SelectedIndex);
+                break;
+            }
+            case "tap":
+            {
+                // キーをごく短く、決まった間隔で押す（tap=F9:20 は20ミリ秒を9回）。押した回数だけ効くかを見る
+                var t = arg.Split(':');
+                for (int i = 0; i < 9; i++)
+                {
+                    foreach (var ev in new[] { Avalonia.Input.InputElement.KeyDownEvent, Avalonia.Input.InputElement.KeyUpEvent })
+                    {
+                        top.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = ev, Key = Enum.Parse<Avalonia.Input.Key>(t[0]), Source = top });
+                        await Task.Delay(ev == Avalonia.Input.InputElement.KeyDownEvent ? int.Parse(t[1]) : 90);
+                    }
+                }
+                var ses = (Emulation.EmulatorSession)typeof(PlayWindow).GetField("session", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(App.Windows.OfType<PlayWindow>().Last())!;
+                AppLog.Write("tap " + arg + " スロット=" + ses.Slot);
                 break;
             }
             case "dumplog": break;
