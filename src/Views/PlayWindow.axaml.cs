@@ -50,6 +50,7 @@ public partial class PlayWindow : AppWindow
         session.Failed += msg => Dispatcher.UIThread.Post(() => ShowFailure(msg));
         session.Message += msg => Dispatcher.UIThread.Post(() => ShowOsd(msg));
         session.Loading += msg => Dispatcher.UIThread.Post(() => StatusText.Text = msg);
+        session.FastChanged += () => Dispatcher.UIThread.Post(OnFastChanged);
         session.Hotkey += name => Dispatcher.UIThread.Post(() => OnHotkey(name));
         session.GeometryChanged += () => Dispatcher.UIThread.Post(UpdateLayoutSize);
         session.Stopped += () => Dispatcher.UIThread.Post(OnSessionStopped);
@@ -318,6 +319,17 @@ public partial class PlayWindow : AppWindow
         osdTimer.Start();
     }
 
+    // ---------- 倍速 ----------
+
+    private string FastSpeedText() => session.FastSpeed == 0 ? Loc.T("FastMax") : Loc.F("FastTimes", session.FastSpeed);
+
+    private void OnFastChanged()
+    {
+        FastText.Text = "▶▶ " + FastSpeedText();
+        FastBorder.IsVisible = session.FastForwarding;
+        if (MenuLayer.IsVisible) BuildMenu();
+    }
+
     // ---------- ホットキー ----------
 
     /// <summary>メニューから開いた設定や改造コードの画面（出ていなければ null）</summary>
@@ -393,6 +405,7 @@ public partial class PlayWindow : AppWindow
         MenuList.Items.Add(new MenuEntry("SaveState", Loc.F("MenuSaveState", session.Slot)));
         MenuList.Items.Add(new MenuEntry("LoadState", Loc.F("MenuLoadState", session.Slot)));
         MenuList.Items.Add(new MenuEntry("SlotNext", Loc.F("MenuSlot", session.Slot)));
+        MenuList.Items.Add(new MenuEntry("Fast", Loc.F("MenuFast", session.FastToggled ? FastSpeedText() : Loc.T("FastOff"))));
         // ディスクが2枚以上のゲーム（パソコン系の .m3u など）：次のディスクに入れ替える
         if (session.DiskCount > 1)
             MenuList.Items.Add(new MenuEntry("Disk", Loc.F("MenuDisk", session.DiskIndex + 1, session.DiskCount)));
@@ -438,6 +451,9 @@ public partial class PlayWindow : AppWindow
             case "SlotNext":
                 session.ChangeSlot(1);
                 Dispatcher.UIThread.Post(BuildMenu, DispatcherPriority.Background);
+                break;
+            case "Fast":
+                session.CycleFast(); // 変わったら OnFastChanged がメニューを書き直す
                 break;
             case "Disk":
                 session.RequestNextDisk();

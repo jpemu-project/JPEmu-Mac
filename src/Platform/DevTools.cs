@@ -141,6 +141,36 @@ internal static class DevTools
                 AppLog.Write(arg + " " + (play == null ? "閉じている" : "メニュー=" + play.FindControl<Control>("MenuLayer")!.IsVisible + " 操作=" + ((DispatcherTimer)F("navTimer")!).IsEnabled + " 停止=" + ((Emulation.EmulatorSession)F("session")!).MenuPaused + " 窓=" + string.Join(",", App.Windows.Where(w => w.IsVisible).Select(w => w.GetType().Name))));
                 break;
             }
+            case "hold":
+            case "unhold":
+                // キーを押しっぱなしにする・離す（hold=Tab）
+                top.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = name == "hold" ? Avalonia.Input.InputElement.KeyDownEvent : Avalonia.Input.InputElement.KeyUpEvent, Key = Enum.Parse<Avalonia.Input.Key>(arg), Source = top });
+                await Task.Delay(200);
+                break;
+            case "speed":
+            {
+                // 2秒の間に進んだコマの数を、ふつうの速さの何倍かで記録する
+                var play = App.Windows.OfType<PlayWindow>().Last();
+                var ses = (Emulation.EmulatorSession)typeof(PlayWindow).GetField("session", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(play)!;
+                object? S(string f) => typeof(Emulation.EmulatorSession).GetField(f, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(ses);
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                long from = Convert.ToInt64(S("frameCount")), shown = Convert.ToInt64(S("frameSerial"));
+                await Task.Delay(2000);
+                double sec = sw.Elapsed.TotalSeconds;
+                AppLog.Write($"{arg} 速さ={(Convert.ToInt64(S("frameCount")) - from) / sec / ses.Fps:0.00}倍 写したコマ={(Convert.ToInt64(S("frameSerial")) - shown) / sec:0}/秒 印={(play.FindControl<Control>("FastBorder")!.IsVisible ? play.FindControl<TextBlock>("FastText")!.Text : "なし")} 音の残り={((Emulation.AudioOutput?)S("audio"))?.BufferedMs:0}ms");
+                break;
+            }
+            case "menu":
+            {
+                // 遊ぶ画面のメニューの項目を選んで決める（menu=Fast）
+                var play = App.Windows.OfType<PlayWindow>().Last();
+                var list = play.FindControl<ListBox>("MenuList")!;
+                list.SelectedItem = list.Items.First(i => (string)i!.GetType().GetProperty("Key")!.GetValue(i)! == arg);
+                Dispatcher.UIThread.Post(() => typeof(PlayWindow).GetMethod("ActivateMenuItem", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(play, null));
+                await Task.Delay(400);
+                AppLog.Write("メニュー：" + list.SelectedItem + " 選択=" + list.SelectedIndex);
+                break;
+            }
             case "dumplog": break;
             default: throw new ArgumentException(name);
         }

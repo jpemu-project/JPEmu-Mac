@@ -171,6 +171,8 @@ public partial class PlaySettingsWindow : AppWindow
         Mapping(mappingHost, "Detail", detailPlayer, true);
         Slider(DetailPanel, "Detail", Loc.T("TurboRate"), nameof(PlaySettings.TurboRate), 1, 10, 1, Loc.T("TurboRateFmt"));
         Slider(DetailPanel, "Detail", Loc.T("Deadzone"), nameof(PlaySettings.Deadzone), 0, 90, 5, "{0}%");
+        Choice(DetailPanel, "Detail", Loc.T("FastSpeed"), nameof(PlaySettings.FastSpeed),
+            (2, Loc.F("FastTimes", 2)), (3, Loc.F("FastTimes", 3)), (4, Loc.F("FastTimes", 4)), (0, Loc.T("FastMax")));
         SubTitle(DetailPanel, Loc.T("Hotkeys"));
         Hotkeys(DetailPanel);
         Note(DetailPanel, Loc.T("KeyboardComboHint"));
