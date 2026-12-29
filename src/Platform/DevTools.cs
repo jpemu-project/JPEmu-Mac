@@ -67,6 +67,7 @@ internal static class DevTools
             case "manage": vm.IsManageMode = arg != "0"; await Task.Delay(400); break;
             case "system": vm.SelectedSystem = vm.Systems[int.Parse(arg)]; await Task.Delay(1500); break;
             case "select": vm.SelectedItem = vm.ItemsView.FirstOrDefault(i => i.Rom != null && (arg == "" || i.Title.Contains(arg))) ?? vm.ItemsView.First(); await Task.Delay(300); break;
+            case "search": { var sw = System.Diagnostics.Stopwatch.StartNew(); vm.SearchText = arg; sw.Stop(); AppLog.Write($"検索「{arg}」 {vm.ItemsView.Count()}件 {sw.Elapsed.TotalMilliseconds:0}ms {string.Join(" / ", vm.ItemsView.Take(3).Select(i => i.Title))}"); await Task.Delay(300); break; }
             case "launch": Dispatcher.UIThread.Post(() => vm.LaunchCommand.Execute(null)); await Task.Delay(2500); break;
             case "shot": Shot(top, arg); break;
             case "mainshot": Shot(window, arg); break;

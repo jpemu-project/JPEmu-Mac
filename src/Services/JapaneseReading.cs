@@ -49,6 +49,22 @@ public static class JapaneseReading
     }
 
     /// <summary>
+    /// もう求めてある読み（<see cref="Key"/> と同じ形）。まだなら null。
+    /// 検索は1文字ごとに全部の題名を見るので、ここで新しく求めて画面を止めない。
+    /// </summary>
+    public static string? KnownKey(string title)
+    {
+        lock (cache) return cache.TryGetValue(title, out var k) ? k : null;
+    }
+
+    /// <summary>検索で比べる形にそろえる（ひらがな・カタカナ、全角・半角、大文字・小文字、濁点が分かれた形の違いをなくす）</summary>
+    public static string Fold(string s)
+    {
+        try { return Normalize(s); }
+        catch (ArgumentException) { return s.ToLowerInvariant(); } // 壊れた文字を含むファイル名など
+    }
+
+    /// <summary>
     /// 一覧を出す前に、裏のスレッドで読みを求めておく（初めて開く機種でも、画面が止まらないように）。
     /// 新しく求めた読みは保存する。
     /// </summary>
@@ -100,12 +116,15 @@ public static class JapaneseReading
     private static readonly object phoneticLock = new();
     private static volatile bool phoneticFailed;
 
+    /// <summary>漢字の読みを求める方法（テストで差し替える）。使えない環境では null</summary>
+    public static Func<string, string?>? Source { get; set; } = OperatingSystem.IsMacOS() ? Platform.MacNative.Reading : null;
+
     private static string? Phonetic(string s)
     {
-        if (phoneticFailed || !OperatingSystem.IsMacOS()) return null;
+        if (phoneticFailed || Source is not { } source) return null;
         try
         {
-            lock (phoneticLock) return Platform.MacNative.Reading(s);
+            lock (phoneticLock) return source(s);
         }
         catch (Exception ex)
         {

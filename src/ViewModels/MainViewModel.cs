@@ -486,6 +486,8 @@ public partial class MainViewModel : ObservableObject
         NotifySelection();
     }
 
+    private (string text, string fold) foldedQuery;
+
     private bool FilterItem(object o)
     {
         if (o is not GameItem g) return false;
@@ -493,8 +495,8 @@ public partial class MainViewModel : ObservableObject
         if (Filter == "Missing" && g.IsOwned) return false;
         if (string.IsNullOrWhiteSpace(SearchText)) return true;
         var q = SearchText.Trim();
-        return g.Title.Contains(q, StringComparison.OrdinalIgnoreCase)
-            || g.CurrentFileName.Contains(q, StringComparison.OrdinalIgnoreCase);
+        if (foldedQuery.text != q) foldedQuery = (q, JapaneseReading.Fold(q));
+        return g.Matches(q, foldedQuery.fold);
     }
 
     // ---------- 並び替え ----------

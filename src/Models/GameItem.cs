@@ -82,6 +82,28 @@ public partial class GameItem : ObservableObject
     /// <summary>発売地域の国旗（DATに地域が無いときや、表示しない設定のときは null）</summary>
     public Avalonia.Media.IImage? FlagImage => ShowFlags ? Ui.FlagFactory.Get(Dat?.Location) : null;
     public string CurrentFileName => Rom != null ? System.IO.Path.GetFileName(Rom.Path) : "";
+
+    // 検索で比べる形にそろえた題名とファイル名（1文字打つたびに全部の行を見るので、覚えておく）
+    private (string text, string fold) foldedTitle, foldedFile;
+
+    /// <summary>検索の文字に当たるか。かな・カナ・全角半角の違いは無視し、漢字の題名は読みがなでも探す</summary>
+    /// <param name="q">打ち込まれた文字</param>
+    /// <param name="folded">それを <see cref="JapaneseReading.Fold"/> でそろえたもの</param>
+    public bool Matches(string q, string folded)
+    {
+        if (Title.Contains(q, StringComparison.OrdinalIgnoreCase) || CurrentFileName.Contains(q, StringComparison.OrdinalIgnoreCase)) return true;
+        if (string.IsNullOrWhiteSpace(folded)) return false;
+        return Fold(ref foldedTitle, Title).Contains(folded, StringComparison.Ordinal)
+            || Fold(ref foldedFile, CurrentFileName).Contains(folded, StringComparison.Ordinal)
+            || JapaneseReading.KnownKey(Title)?.Contains(folded, StringComparison.Ordinal) == true;
+    }
+
+    private static string Fold(ref (string text, string fold) memo, string text)
+    {
+        if (memo.text != text) memo = (text, JapaneseReading.Fold(text));
+        return memo.fold;
+    }
+
     public string CrcText => Rom != null ? Rom.Crc.ToString("X8") : (Dat?.Crc?.ToString("X8") ?? "");
     public string SizeText => Rom != null ? FormatSize(Rom.RomSize > 0 ? Rom.RomSize : Rom.Size) : "";
     public string FormatText => Rom != null ? System.IO.Path.GetExtension(Rom.Path).TrimStart('.').ToUpperInvariant() : "";
