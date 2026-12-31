@@ -29,25 +29,22 @@
         <ComboBox x:Name="LanguageBox" SelectionChanged="OnLanguageChanged" />
 
         <TextBlock Theme="{StaticResource Label}" Text="{Binding [ThemeLabel], Source={x:Static s:Loc.Instance}}" />
-        <Border Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
-            <!-- テーマが増えても収まるよう、幅が足りなければ折り返す -->
-            <WrapPanel>
-                <RadioButton x:Name="ThemeLightRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
-                             Content="{Binding [ThemeLight], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
-                <RadioButton x:Name="ThemeDarkRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
-                             Content="{Binding [ThemeDark], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
-                <RadioButton x:Name="ThemeAquaRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
-                             Content="{Binding [ThemeAqua], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
-                <RadioButton x:Name="ThemeMetalRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
-                             Content="{Binding [ThemeMetal], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
-                <RadioButton x:Name="ThemePinkRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
-                             Content="{Binding [ThemePink], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
-                <RadioButton x:Name="ThemeChicRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
-                             Content="{Binding [ThemeChic], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
-                <RadioButton x:Name="ThemeClassicRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
-                             Content="{Binding [ThemeClassic], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnThemeChanged" />
+        <ui:SkinBorder Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
+            <!-- テーマが増えても収まるよう、幅が足りなければ折り返す。名前は、どの言語でも同じ -->
+            <WrapPanel ui:SkinBorder.Tight="True">
+                <RadioButton x:Name="ThemeLightRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Content="Light Mode" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeDarkRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Content="Dark Mode" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeAquaRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Content="Aqua Blue" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeMetalRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Content="Solid Metal" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeBitterRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Content="Bitter Choco" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeStrawberryRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Content="Strawberry Choco" IsCheckedChanged="OnThemeChanged" />
+                <RadioButton x:Name="ThemeChinaRadio" GroupName="Theme" Theme="{StaticResource SegButton}" Content="China Red" IsCheckedChanged="OnThemeChanged" />
             </WrapPanel>
-        </Border>
+        </ui:SkinBorder>
+
+        <!-- フォント（選択肢は、それぞれのフォントで見せる） -->
+        <TextBlock Theme="{StaticResource Label}" Text="{Binding [FontLabel], Source={x:Static s:Loc.Instance}}" />
+        <ComboBox x:Name="FontBox" SelectionChanged="OnFontChanged" />
 
         <DockPanel>
             <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="0,0,0,2" Padding="10,2" MinHeight="26" FontSize="12" Click="OnResetScale"

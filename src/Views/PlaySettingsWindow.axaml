@@ -12,9 +12,9 @@
         <!-- 層の選択 -->
         <Border DockPanel.Dock="Top" Padding="20,14,20,10" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
             <StackPanel>
-                <Border Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
+                <ui:SkinBorder Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
                     <StackPanel x:Name="ScopePanel" Orientation="Horizontal" />
-                </Border>
+                </ui:SkinBorder>
                 <TextBlock x:Name="ScopeHint" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </Border>

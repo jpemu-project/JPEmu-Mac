@@ -28,7 +28,12 @@ public partial class App : Application
     {
         var b = AppBuilder.Configure<App>().UseSkia();
         if (OperatingSystem.IsMacOS()) b.UseAvaloniaNative();
-        else b.UseWin32();
+        else
+        {
+            b.UseWin32();
+            // 確認用の写真を撮るとき：GPU を通すと、写した絵に小さな黒い点が混ざることがある
+            if (Environment.GetEnvironmentVariable("JPEMU_SOFT") == "1") b.With(new Win32PlatformOptions { RenderingMode = new[] { Win32RenderingMode.Software } });
+        }
         return b.With(new FontManagerOptions
         {
             DefaultFamilyName = OperatingSystem.IsMacOS() ? "Helvetica Neue" : "Segoe UI",
@@ -91,14 +96,16 @@ public partial class App : Application
             catch (Storage.FileUnavailableException ex)
             {
                 Loc.Instance.Language = "";
-                ThemeManager.ApplyFont(Loc.Instance.Language);
+                Ui.FontManager.Apply("");
                 if (MessageBox.Show(Loc.F("SettingsLocked", ex.Path), "JPEmu Renamer", MessageBoxButton.OKCancel, MessageBoxImage.Warning) == MessageBoxResult.OK) continue;
                 desktop.Shutdown();
                 return;
             }
         }
         Loc.Instance.Language = settings.Language;
-        ThemeManager.ApplyFont(Loc.Instance.Language);
+        Ui.FontManager.Apply(settings.UiFont);
+        // 無くなったテーマ（シック・クラシック・ピンク）は、近い新しいテーマに移す
+        settings.Theme = ThemeManager.Normalize(settings.Theme);
         ThemeManager.Apply(settings.Theme);
         var vm = new MainViewModel(settings);
         var window = new MainWindow(vm);

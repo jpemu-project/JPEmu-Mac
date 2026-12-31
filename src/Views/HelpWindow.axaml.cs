@@ -139,7 +139,7 @@ public partial class HelpWindow : AppWindow
                 t.Foreground = B("SubBrush");
                 Body.Children.Add(new Border
                 {
-                    Child = t, Background = B("Panel2Brush"), BorderBrush = B("AccentBrush"), BorderThickness = new Thickness(3, 0, 0, 0),
+                    Child = t, Background = B("Panel2Brush"), BorderBrush = B("AccentTextBrush"), BorderThickness = new Thickness(3, 0, 0, 0),
                     Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(0, 8, 0, 10)
                 });
             }

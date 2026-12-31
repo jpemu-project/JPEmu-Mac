@@ -43,6 +43,7 @@ assert host.count(KEY)==1; to=b'../Resources/app/JPEmuMac.dll'
 open(f'{C}/MacOS/{EXE}','wb').write(host.replace(KEY,to+b'\0'*(len(KEY)-len(to))))
 icon(RES+'/AppIcon.icns')
 os.makedirs(RES+'/licenses'); shutil.copy('LICENSE',RES+'/licenses/LICENSE.txt'); shutil.copy('THIRD-PARTY.md',RES+'/licenses/')
+for f in glob.glob('src/Assets/Fonts/OFL-*.txt'): shutil.copy(f,RES+'/licenses/')
 with zipfile.ZipFile(f'downloads/nuget/microsoft.netcore.app.runtime.osx-arm64.{HOST}.nupkg') as z:
     for n in z.namelist():
         if n.upper() in ('LICENSE.TXT','THIRD-PARTY-NOTICES.TXT'): open(f'{RES}/licenses/dotnet-{n}','wb').write(z.read(n))

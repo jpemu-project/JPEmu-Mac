@@ -71,7 +71,7 @@ public sealed class ListColumns : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     private readonly Dictionary<string, GridLength> widths = new()
     {
-        ["Publisher"] = new(0.3, GridUnitType.Star), ["Status"] = new(88),
+        ["Publisher"] = new(0.3, GridUnitType.Star), ["Rating"] = new(84), ["Status"] = new(88),
         ["RStatus"] = new(100), ["RCurrent"] = new(2, GridUnitType.Star), ["RTarget"] = new(2, GridUnitType.Star),
         ["RCrc"] = new(90), ["RSize"] = new(80), ["RFormat"] = new(64)
     };
@@ -86,10 +86,13 @@ public sealed class ListColumns : INotifyPropertyChanged
     private void Raise(string key) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(key));
 
     private double publisherMin = 96;
-    private bool showPublisher = true;
+    private bool showPublisher = true, showRating = true, showStatus = true;
     public GridLength Publisher { get => Get(nameof(Publisher)); set => Set(nameof(Publisher), value); }
     public double PublisherMin { get => publisherMin; set { publisherMin = value; Raise(nameof(PublisherMin)); } }
     public bool ShowPublisher { get => showPublisher; set { showPublisher = value; Raise(nameof(ShowPublisher)); } }
+    public GridLength Rating { get => Get(nameof(Rating)); set => Set(nameof(Rating), value); }
+    public bool ShowRating { get => showRating; set { showRating = value; Raise(nameof(ShowRating)); } }
+    public bool ShowStatus { get => showStatus; set { showStatus = value; Raise(nameof(ShowStatus)); } }
     public GridLength Status { get => Get(nameof(Status)); set => Set(nameof(Status), value); }
     // リネーム画面の表
     public GridLength RStatus { get => Get(nameof(RStatus)); set => Set(nameof(RStatus), value); }
@@ -98,4 +101,10 @@ public sealed class ListColumns : INotifyPropertyChanged
     public GridLength RCrc { get => Get(nameof(RCrc)); set => Set(nameof(RCrc), value); }
     public GridLength RSize { get => Get(nameof(RSize)); set => Set(nameof(RSize), value); }
     public GridLength RFormat { get => Get(nameof(RFormat)); set => Set(nameof(RFormat), value); }
+}
+
+/// <summary>ShadowScroll の広げ方：スクロールバーが出ているときは、下へは広げない</summary>
+public static class ShadowScroll
+{
+    public static readonly IValueConverter Margin = new FuncValueConverter<bool, Thickness>(bar => new Thickness(-18, 0, -18, bar ? 0 : -12));
 }

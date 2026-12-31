@@ -61,6 +61,11 @@ Fai clic destro su un gioco per scegliere "Avvia con il core integrato" o "Avvia
 ## Votare i giochi
 Fai clic sulle ☆ della colonna «Voto» per dare a un gioco da ★1 a ★3. Fai di nuovo clic sulla stessa ★ per toglierlo. Puoi anche fare clic destro su un titolo → «Voto». Con «Ordina» → «Voto», i giochi con più ★ vengono mostrati per primi. Il voto resta anche dopo la rinomina.
 
+## Rendere più leggibili elenco e testo
+Se i titoli lunghi vengono tagliati, usa «Colonne» sopra l'elenco per nascondere «Editore», «Voto» e «Stato» e dare più spazio ai titoli.
+
+In «Impostazioni» → «Carattere» puoi scegliere tra cinque caratteri. La modifica è immediata. I simboli mancanti vengono mostrati con un altro carattere.
+
 ## Argomenti dell'emulatore
 | Segnaposto | Sostituito con |
 | `{rom}` | Percorso completo della ROM |
@@ -275,7 +280,7 @@ Con "Impostazioni" → "Rinomina anche la ROM nei file ZIP" attivo, la ROM dentr
 # Funzioni utili
 | Funzione | Come si usa |
 | Posseduti / Tutti / Mancanti | Filtra l'elenco. "Mancanti" mostra i giochi che non hai ancora |
-| Cerca | Scrivi nella casella di ricerca per filtrare per titolo o nome file |
+| Cerca | Scrivi nella casella di ricerca per filtrare per titolo o nome file. Hiragana e katakana sono equivalenti e i titoli giapponesi in kanji si trovano anche con la lettura in kana |
 | Ripeti scansione | Da usare dopo aver aggiunto o rimosso ROM |
 | Nascondi estensioni | "Impostazioni" → "Nascondi le estensioni nell'elenco" |
 | Leggi sottocartelle | "Impostazioni" → "Leggi anche le sottocartelle" |

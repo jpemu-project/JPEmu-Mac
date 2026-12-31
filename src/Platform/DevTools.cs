@@ -63,6 +63,37 @@ internal static class DevTools
             case "wait": await Task.Delay(int.Parse(arg)); break;
             case "lang": Loc.Instance.Language = arg; await Task.Delay(250); break;
             case "theme": ThemeManager.Apply(arg); await Task.Delay(150); break;
+            case "drag":
+            {
+                // マウスで押して動かして離す（drag=x1,y1,x2,y2。同じ場所なら、ただのクリック）
+                var v = arg.Split(',').Select(int.Parse).ToArray();
+                var h = top.TryGetPlatformHandle()!.Handle;
+                void Send(uint m, int x, int y, int keys) => PostMessage(h, m, keys, y << 16 | x);
+                Send(0x200, v[0], v[1], 0); Send(0x201, v[0], v[1], 1);
+                await Task.Delay(100);
+                for (int i = 1; i <= 20; i++) { Send(0x200, v[0] + (v[2] - v[0]) * i / 20, v[1] + (v[3] - v[1]) * i / 20, 1); await Task.Delay(30); }
+                Send(0x202, v[2], v[3], 0);
+                await Task.Delay(400);
+                AppLog.Write($"機種の並び：{string.Join("／", vm.Systems.Select(x => x.Config.Name))}　選択={vm.SelectedSystem?.Config.Name}・{vm.SelectedItem?.Title}　列={vm.ShowPublisherColumn},{vm.ShowRatingColumn},{vm.ShowStatusColumn}");
+                break;
+            }
+            case "columns": { var v = arg.Split(',').Select(x => x == "1").ToArray(); vm.ShowPublisherColumn = v[0]; vm.ShowRatingColumn = v[1]; vm.ShowStatusColumn = v[2]; await Task.Delay(300); break; }
+            case "font": Ui.FontManager.Apply(arg); vm.Settings.UiFont = arg; await Task.Delay(200); break;
+            case "scale": vm.UiScale = double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); await Task.Delay(300); break;
+            case "menushot":
+            {
+                // ボタンを押して開いたメニューを写す（menushot=ColumnsButton:名前）。選択欄なら、開いた一覧を写す
+                var v = arg.Split(':');
+                var c = top.FindControl<Control>(v[0])!;
+                Control? inside = null;
+                using var watch = ContextMenu.IsOpenProperty.Changed.Subscribe(new Avalonia.Reactive.AnonymousObserver<AvaloniaPropertyChangedEventArgs<bool>>(e => { if (e.Sender is ContextMenu { IsOpen: true } m) inside = m; }));
+                if (c is ComboBox combo) { combo.IsDropDownOpen = true; await Task.Delay(400); inside = combo.ContainerFromIndex(0); }
+                else { c.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); await Task.Delay(400); }
+                if (TopLevel.GetTopLevel(inside) is { } host) Shot(host, v[1]);
+                if (c is ComboBox open) open.IsDropDownOpen = false; else (inside as ContextMenu)?.Close();
+                await Task.Delay(200);
+                break;
+            }
             case "size": { var v = arg.Split('x'); top.Width = double.Parse(v[0]); top.Height = double.Parse(v[1]); await Task.Delay(300); break; }
             case "manage": vm.IsManageMode = arg != "0"; await Task.Delay(400); break;
             case "system": vm.SelectedSystem = vm.Systems[int.Parse(arg)]; await Task.Delay(1500); break;
@@ -219,7 +250,9 @@ internal static class DevTools
         }
     }
 
-    private static void Shot(Window w, string name)
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+
+    private static void Shot(TopLevel w, string name)
     {
         w.UpdateLayout();
         System.IO.Directory.CreateDirectory(Out);

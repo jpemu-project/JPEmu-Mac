@@ -61,6 +61,11 @@ Nhấp chuột phải vào game rồi chọn "Chạy bằng lõi tích hợp" ho
 ## Đánh giá game
 Bấm vào ☆ ở cột "Đánh giá" để cho game từ ★1 đến ★3. Bấm lại vào cùng ★ đó để xóa. Bạn cũng có thể nhấp chuột phải vào tên → "Đánh giá". Chọn "Sắp xếp" → "Theo đánh giá" thì game nhiều ★ nhất sẽ lên đầu. Đánh giá vẫn giữ nguyên dù đổi tên tệp.
 
+## Giúp danh sách và chữ dễ đọc hơn
+Nếu tên dài bị cắt, hãy dùng "Cột" phía trên danh sách để ẩn "Nhà phát hành", "Đánh giá" và "Trạng thái", nhường thêm chỗ cho tên game.
+
+Chọn một trong năm phông tại "Cài đặt" → "Phông chữ". Thay đổi có hiệu lực ngay. Ký tự không có trong phông sẽ hiển thị bằng phông khác.
+
 ## Tham số của trình giả lập
 | Ký hiệu | Được thay bằng |
 | `{rom}` | Đường dẫn đầy đủ của ROM |
@@ -275,7 +280,7 @@ Khi bật "Cài đặt" → "Đổi tên cả ROM bên trong tệp ZIP", ROM tro
 # Tính năng tiện ích
 | Tính năng | Cách dùng |
 | Đã có / Tất cả / Còn thiếu | Lọc danh sách. "Còn thiếu" hiển thị game bạn chưa có |
-| Tìm kiếm | Gõ vào ô tìm kiếm để lọc theo tên game hoặc tên tệp |
+| Tìm kiếm | Gõ vào ô tìm kiếm để lọc theo tên game hoặc tên tệp. Không phân biệt hiragana và katakana; tên tiếng Nhật viết bằng kanji cũng có thể tìm bằng cách đọc kana |
 | So khớp lại | Dùng sau khi thêm hoặc xóa ROM |
 | Ẩn phần mở rộng | "Cài đặt" → "Ẩn phần mở rộng tệp (.zip…) trong danh sách game" |
 | Đọc thư mục con | "Cài đặt" → "Đọc cả thư mục con" |

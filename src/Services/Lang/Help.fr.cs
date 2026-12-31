@@ -61,6 +61,11 @@ Faites un clic droit sur un jeu pour choisir « Lancer avec le cœur intégré �
 ## Noter les jeux
 Cliquez sur les ☆ de la colonne « Note » pour donner de ★1 à ★3 à un jeu. Cliquez à nouveau sur la même ★ pour l'effacer. Vous pouvez aussi faire un clic droit sur un titre → « Note ». Avec « Trier » → « Note », les jeux ayant le plus de ★ s'affichent en premier. La note est conservée même après un renommage.
 
+## Rendre la liste et le texte plus lisibles
+Si les titres longs sont coupés, utilisez « Colonnes » au-dessus de la liste pour masquer « Éditeur », « Note » et « État » et laisser plus de place aux titres.
+
+Choisissez parmi cinq polices dans « Paramètres » → « Police ». Le changement est immédiat. Les caractères absents d'une police s'affichent dans une autre.
+
 ## Arguments de l'émulateur
 | Code | Remplacé par |
 | `{rom}` | Chemin complet de la ROM |
@@ -275,7 +280,7 @@ Avec « Paramètres » → « Renommer aussi la ROM dans les fichiers ZIP » act
 # Fonctions pratiques
 | Fonction | Utilisation |
 | Possédés / Tous / Manquants | Filtre la liste. « Manquants » montre les jeux que vous n'avez pas encore |
-| Recherche | Tapez dans le champ de recherche pour filtrer par titre ou nom de fichier |
+| Recherche | Tapez dans le champ de recherche pour filtrer par titre ou nom de fichier. Hiragana et katakana sont traités de la même façon, et les titres japonais en kanji se trouvent aussi par leur lecture en kana |
 | Réanalyser | À utiliser après avoir ajouté ou retiré des ROM |
 | Masquer les extensions | « Paramètres » → « Masquer les extensions dans la liste » |
 | Lire les sous-dossiers | « Paramètres » → « Lire aussi les sous-dossiers » |

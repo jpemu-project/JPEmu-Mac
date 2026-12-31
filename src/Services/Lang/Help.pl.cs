@@ -61,6 +61,11 @@ Kliknij grę prawym przyciskiem i wybierz „Uruchom we wbudowanym rdzeniu” al
 ## Ocenianie gier
 Kliknij ☆ w kolumnie „Ocena”, aby dać grze od ★1 do ★3. Ponowne kliknięcie tej samej ★ usuwa ocenę. Możesz też kliknąć tytuł prawym przyciskiem → „Ocena”. Po wybraniu „Sortuj” → „Ocena” gry z największą liczbą ★ są na górze. Ocena zostaje także po zmianie nazwy.
 
+## Czytelniejsza lista i tekst
+Jeśli długie tytuły są ucinane, użyj przycisku „Kolumny” nad listą, aby ukryć „Wydawca”, „Ocena” i „Stan” i zostawić więcej miejsca na tytuły.
+
+W „Ustawienia” → „Czcionka” możesz wybrać jedną z pięciu czcionek. Zmiana działa od razu. Znaki, których brakuje w czcionce, są wyświetlane inną.
+
 ## Argumenty emulatora
 | Symbol | Zastępowany przez |
 | `{rom}` | Pełna ścieżka ROM-u |
@@ -275,7 +280,7 @@ Gdy włączone jest „Ustawienia” → „Zmieniaj też nazwę ROM-u wewnątrz
 # Przydatne funkcje
 | Funkcja | Jak użyć |
 | Posiadane / Wszystkie / Brakujące | Filtruje listę. „Brakujące” pokazuje gry, których jeszcze nie masz |
-| Wyszukiwanie | Wpisz tekst w polu wyszukiwania, aby filtrować po tytule lub nazwie pliku |
+| Wyszukiwanie | Wpisz tekst w polu wyszukiwania, aby filtrować po tytule lub nazwie pliku. Hiragana i katakana są traktowane tak samo, a japońskie tytuły w kanji można też znaleźć po ich czytaniu w kanie |
 | Porównaj ponownie | Użyj po dodaniu lub usunięciu ROM-ów |
 | Ukrywanie rozszerzeń | „Ustawienia” → „Ukryj rozszerzenia plików (.zip itp.) na liście tytułów” |
 | Odczyt podfolderów | „Ustawienia” → „Odczytuj też podfoldery” |

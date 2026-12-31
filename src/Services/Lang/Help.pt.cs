@@ -61,6 +61,11 @@ Clique com o botão direito em um jogo para escolher "Iniciar com o núcleo inte
 ## Avaliar jogos
 Clique nas ☆ da coluna "Avaliação" para dar a um jogo de ★1 a ★3. Clique na mesma ★ de novo para apagar. Você também pode clicar com o botão direito em um título → "Avaliação". Com "Ordenar" → "Avaliação", os jogos com mais ★ aparecem primeiro. A avaliação continua mesmo depois de renomear.
 
+## Deixar a lista e o texto mais legíveis
+Se títulos longos ficarem cortados, use "Colunas" acima da lista para ocultar "Editora", "Avaliação" e "Status" e dar mais espaço aos títulos.
+
+Em "Configurações" → "Fonte" você pode escolher entre cinco fontes. A mudança é imediata. Caracteres que faltam em uma fonte aparecem em outra.
+
 ## Argumentos do emulador
 | Marcador | Substituído por |
 | `{rom}` | Caminho completo da ROM |
@@ -275,7 +280,7 @@ Com "Configurações" → "Renomear também a ROM dentro dos arquivos ZIP" ativa
 # Recursos úteis
 | Recurso | Como usar |
 | Que tenho / Todos / Que faltam | Filtra a lista. "Que faltam" mostra os jogos que você ainda não tem |
-| Pesquisar | Digite na caixa de pesquisa para filtrar por título ou nome de arquivo |
+| Pesquisar | Digite na caixa de pesquisa para filtrar por título ou nome de arquivo. Hiragana e katakana são tratados da mesma forma, e títulos japoneses em kanji também são encontrados pela leitura em kana |
 | Comparar de novo | Use depois de adicionar ou remover ROMs |
 | Ocultar extensões | "Configurações" → "Ocultar as extensões (.zip etc.) na lista" |
 | Ler subpastas | "Configurações" → "Ler também as subpastas" |

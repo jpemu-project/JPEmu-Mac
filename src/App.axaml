@@ -16,13 +16,13 @@
     <Application.Styles>
         <FluentTheme />
         <Style Selector="ProgressBar">
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ScrollThumbBrush}" />
             <Setter Property="Background" Value="{DynamicResource Panel3Brush}" />
             <Setter Property="MinHeight" Value="4" />
         </Style>
         <Style Selector="SelectableTextBlock">
-            <Setter Property="SelectionBrush" Value="{DynamicResource AccentTextBrush}" />
-            <Setter Property="SelectionForegroundBrush" Value="{DynamicResource AccentForegroundBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="SelectionForegroundBrush" Value="{DynamicResource SegOnTextBrush}" />
         </Style>
     </Application.Styles>
 </Application>

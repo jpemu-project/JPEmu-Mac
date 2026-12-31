@@ -6,16 +6,24 @@ public class AppSettings
 {
     /// <summary>"" = OSの言語に合わせる / "ja" / "en"</summary>
     public string Language { get; set; } = "";
-    /// <summary>テーマ："Light" / "Dark" / "Aqua" / "Metal" / "Pink" / "Chic" / "Classic"</summary>
+    /// <summary>テーマ："Light" / "Dark" / "Aqua" / "Metal" / "BitterChoco" / "StrawberryChoco" / "ChinaRed"（前の版の名前は ThemeManager.Normalize で直す）</summary>
     public string Theme { get; set; } = "Light";
     /// <summary>UI全体の表示倍率（0.75〜2.0）</summary>
     public double UiScale { get; set; } = 1.0;
     /// <summary>文字サイズ（px）</summary>
     public double FontSize { get; set; } = 14;
+    /// <summary>画面のフォント（空なら標準。FontManager.Fonts のキー）</summary>
+    public string UiFont { get; set; } = "";
     /// <summary>All / Owned / Missing</summary>
     public string ListFilter { get; set; } = "All";
     /// <summary>一覧の並び順（空ならDATの順。DateOld / DateNew / Kana / Publisher / Genre / Price / Status）</summary>
     public string ListSort { get; set; } = "";
+    /// <summary>一覧にメーカーの列を出すか（null なら自動：一覧が狭いときだけ隠す）</summary>
+    public bool? ShowPublisher { get; set; }
+    /// <summary>一覧に評価の列を出すか</summary>
+    public bool ShowRating { get; set; } = true;
+    /// <summary>一覧に状態の列を出すか</summary>
+    public bool ShowStatus { get; set; } = true;
     /// <summary>ZIP内のROM名もリネームする</summary>
     public bool RenameInsideZip { get; set; } = true;
     /// <summary>サブフォルダも走査する</summary>

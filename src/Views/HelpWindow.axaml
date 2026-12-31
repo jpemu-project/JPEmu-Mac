@@ -6,7 +6,7 @@
         Title="{Binding [HelpTitle], Source={x:Static s:Loc.Instance}}"
         Width="1040" Height="800" MinWidth="680" MinHeight="420"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        Background="{DynamicResource DialogBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="{DynamicResource UiFont}" FontSize="14" UseLayoutRounding="True">
     <DockPanel>
         <!-- 遊び方／リネームの切り替え -->
@@ -14,20 +14,20 @@
             <DockPanel>
                 <Button DockPanel.Dock="Right" IsCancel="True" Click="OnClose" MinWidth="100"
                         Content="{Binding [Close], Source={x:Static s:Loc.Instance}}" />
-                <Border Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
+                <ui:SkinBorder Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton x:Name="PlayTab" GroupName="HelpTab" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                        <RadioButton x:Name="PlayTab" GroupName="HelpTab" Theme="{StaticResource SegButton}"
                                      Content="{Binding [HelpPlay], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnTabChecked" />
-                        <RadioButton x:Name="RenameTab" GroupName="HelpTab" Theme="{StaticResource SegButton}" Background="{DynamicResource AccentBrush}"
+                        <RadioButton x:Name="RenameTab" GroupName="HelpTab" Theme="{StaticResource SegButton}"
                                      Content="{Binding [HelpRename], Source={x:Static s:Loc.Instance}}" IsCheckedChanged="OnTabChecked" />
                     </StackPanel>
-                </Border>
+                </ui:SkinBorder>
                 <!-- 開発支援（寄付ページをブラウザで開く） -->
                 <Button x:Name="SupportButton" Margin="12,0,0,0" Padding="14,6" HorizontalAlignment="Left" VerticalAlignment="Center"
-                        BorderBrush="{DynamicResource AccentBrush}" Click="OnSupport"
+                        Click="OnSupport"
                         ToolTip.Tip="{Binding [SupportDevTip], Source={x:Static s:Loc.Instance}}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="♥" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" />
+                        <TextBlock Text="♥" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,6,0" />
                         <TextBlock Text="{Binding [SupportDev], Source={x:Static s:Loc.Instance}}" />
                     </StackPanel>
                 </Button>
@@ -42,7 +42,7 @@
         </Border>
 
         <!-- 本文 -->
-        <ScrollViewer x:Name="Viewer" Background="{DynamicResource BgBrush}">
+        <ScrollViewer x:Name="Viewer" Background="{DynamicResource DialogBrush}">
             <StackPanel x:Name="Body" Margin="36,24,36,40" MaxWidth="830" HorizontalAlignment="Left" TextElement.FontSize="14.5" />
         </ScrollViewer>
     </DockPanel>

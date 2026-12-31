@@ -61,6 +61,11 @@ Klik kanan sebuah game lalu pilih "Jalankan dengan core bawaan" atau "Jalankan d
 ## Memberi rating game
 Klik ☆ di kolom "Rating" untuk memberi game ★1 sampai ★3. Klik ★ yang sama sekali lagi untuk menghapusnya. Bisa juga klik kanan judul → "Rating". Dengan "Urutkan" → "Rating", game dengan ★ terbanyak tampil paling atas. Rating tetap ada meski file diganti nama.
 
+## Membuat daftar dan teks lebih mudah dibaca
+Jika judul panjang terpotong, gunakan "Kolom" di atas daftar untuk menyembunyikan "Penerbit", "Rating", dan "Status" agar judul mendapat ruang lebih.
+
+Pilih dari lima font di "Pengaturan" → "Font". Perubahan langsung berlaku. Karakter yang tidak ada di font ditampilkan dengan font lain.
+
 ## Argumen emulator
 | Penanda | Diganti dengan |
 | `{rom}` | Jalur lengkap ROM |
@@ -275,7 +280,7 @@ Jika "Pengaturan" → "Ganti juga nama ROM di dalam file ZIP" aktif, ROM di dala
 # Fitur praktis
 | Fitur | Cara pakai |
 | Dimiliki / Semua / Belum punya | Menyaring daftar. "Belum punya" menampilkan game yang belum Anda miliki |
-| Cari | Ketik di kotak pencarian untuk menyaring berdasarkan judul atau nama file |
+| Cari | Ketik di kotak pencarian untuk menyaring berdasarkan judul atau nama file. Hiragana dan katakana dianggap sama, dan judul Jepang dalam kanji juga bisa dicari dengan cara bacanya dalam kana |
 | Bandingkan ulang | Gunakan setelah menambah atau menghapus ROM |
 | Sembunyikan ekstensi | "Pengaturan" → "Sembunyikan ekstensi file (.zip dll.) di daftar judul" |
 | Baca subfolder | "Pengaturan" → "Baca juga subfolder" |

@@ -21,6 +21,9 @@ public sealed class PortableMark : TextBlock
     /// <summary>「;」で区切って複数のフォルダを書ける欄か</summary>
     public bool IsList { get; set; }
 
+    /// <summary>くぼんだ面（濃い色のことがある）の上に置くか。文字の色を、その面で読める色にする</summary>
+    public bool OnWell { get; set; }
+
     static PortableMark() => PathProperty.Changed.AddClassHandler<PortableMark>((m, _) => m.Update());
 
     public PortableMark()
@@ -63,7 +66,7 @@ public sealed class PortableMark : TextBlock
              : paths.Count == 1 ? Loc.T("PortableNg")
              : Loc.F("PortableSome", paths.Count, outside);
         color?.Dispose();
-        color = this.Bind(ForegroundProperty, Res.Observe(outside == 0 ? "OkFgBrush" : "WarnFgBrush"));
+        color = this.Bind(ForegroundProperty, Res.Observe(outside == 0 ? (OnWell ? "WellOkBrush" : "OkFgBrush") : OnWell ? "WellWarnBrush" : "WarnFgBrush"));
         IsVisible = true;
     }
 }

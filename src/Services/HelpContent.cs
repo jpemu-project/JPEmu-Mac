@@ -82,6 +82,11 @@ RTP（ランタイムパッケージ）を使うゲームは、BIOSフォルダ�
 ## ゲームに評価を付ける
 一覧の「評価」にある☆を押すと、そのゲームに★1〜★3の評価を付けられます。同じ★をもう一度押すと消えます。タイトルの右クリック →「評価」からも付けられます。「並び替え」→「評価順」を選ぶと、★の多いゲームから順に並びます。評価はリネームしても消えません。
 
+## 一覧とフォントを見やすくする
+長いタイトルが途中で切れるときは、一覧の上の「表示」で「メーカー」「評価」「状態」の列を消すと、タイトルを広く見せられます。
+
+画面の文字は「設定」→「フォント」で5種類から選べます。選ぶとすぐに変わります。フォントに入っていない文字は、別のフォントで表示します。
+
 ## 外部exeの引数
 | 書き方 | 置き換わる内容 |
 | `{rom}` | ROMのフルパス |
@@ -296,7 +301,7 @@ DATファイルは、OfflineList形式（XML）と、No-Intro などの clrmamep
 # 便利な機能
 | 機能 | 使い方 |
 | すべて / 所有のみ / 未所有のみ | 一覧の上で、表示するタイトルを絞り込みます。未所有のみで、まだ持っていないタイトルが分かります |
-| 検索 | 上の検索欄に入力すると、タイトルとファイル名で絞り込みます |
+| 検索 | 上の検索欄に入力すると、タイトルとファイル名で絞り込みます。ひらがなとカタカナは区別しません。漢字のタイトルは、読みがなでも探せます（例：「でんせつ」で「桃太郎伝説」） |
 | 再照合 | ROMを追加・削除したあとに押すと、読み込み直します |
 | 拡張子を表示しない | 「設定」→「タイトル一覧でファイル名の拡張子を表示しない」 |
 | サブフォルダも読み込む | 「設定」→「サブフォルダの中のROMも読み込む」 |
@@ -367,6 +372,11 @@ Right-click a title to choose "Launch with built-in core" or "Launch with emulat
 
 ## Rating games
 Click the ☆ in the "Rating" column to give a game ★1 to ★3. Click the same ★ again to clear it. You can also right-click a title → "Rating". Choose "Sort" → "Rating" to list the games with the most ★ first. Ratings stay even after renaming.
+
+## Make the list and text easier to read
+If long titles are cut off, use "Columns" above the list to hide the "Publisher", "Rating" and "Status" columns and give titles more room.
+
+Choose from five fonts in "Settings" → "Font". The change takes effect right away. Characters missing from a font are shown in another font.
 
 ## Emulator arguments
 | Placeholder | Replaced with |
@@ -582,7 +592,7 @@ With "Settings" → "Also rename the ROM inside ZIP files" on, the ROM inside ea
 # Handy features
 | Feature | How to use |
 | All / Owned / Missing | Filters the list. "Missing" shows titles you do not have yet |
-| Search | Type in the search box to filter by title or file name |
+| Search | Type in the search box to filter by title or file name. Hiragana and katakana are treated the same, and Japanese titles in kanji can also be found by their reading in kana |
 | Rescan | Press after adding or removing ROMs |
 | Hide extensions | "Settings" → "Hide file extensions in the title list" |
 | Scan subfolders | "Settings" → "Scan subfolders" |

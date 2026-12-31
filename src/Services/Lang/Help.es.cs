@@ -61,6 +61,11 @@ Haz clic derecho en un juego para elegir "Iniciar con el núcleo integrado" o "I
 ## Valorar juegos
 Pulsa las ☆ de la columna «Valoración» para dar a un juego de ★1 a ★3. Pulsa la misma ★ otra vez para quitarla. También puedes hacer clic derecho en un título → «Valoración». Con «Ordenar» → «Valoración», los juegos con más ★ aparecen primero. La valoración se conserva aunque renombres el archivo.
 
+## Leer mejor la lista y el texto
+Si los títulos largos se cortan, usa «Columnas» encima de la lista para ocultar «Editora», «Valoración» y «Estado» y dejar más espacio a los títulos.
+
+En «Ajustes» → «Fuente» puedes elegir entre cinco fuentes. El cambio se aplica al momento. Los caracteres que falten se muestran con otra fuente.
+
 ## Argumentos del emulador
 | Marcador | Se sustituye por |
 | `{rom}` | Ruta completa de la ROM |
@@ -275,7 +280,7 @@ Con "Ajustes" → "Renombrar también la ROM dentro de los ZIP" activado, la ROM
 # Funciones útiles
 | Función | Cómo se usa |
 | Los que tengo / Todos / Los que faltan | Filtra la lista. "Los que faltan" muestra los juegos que aún no tienes |
-| Buscar | Escribe en el cuadro de búsqueda para filtrar por título o nombre de archivo |
+| Buscar | Escribe en el cuadro de búsqueda para filtrar por título o nombre de archivo. No distingue entre hiragana y katakana, y los títulos japoneses en kanji también se encuentran por su lectura en kana |
 | Volver a comparar | Úsalo tras añadir o quitar ROM |
 | Ocultar extensiones | "Ajustes" → "Ocultar las extensiones (.zip, etc.) en la lista" |
 | Leer subcarpetas | "Ajustes" → "Leer también las subcarpetas" |

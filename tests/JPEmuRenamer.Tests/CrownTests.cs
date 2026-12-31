@@ -151,6 +151,121 @@ public class CrownTests
         Assert.False(open.IsComplete);
     });
 
+    /// <summary>「表示」：メーカーは、選ぶまでは一覧の幅で決め、選んだあとはそのとおりにする。隠した列の幅は 0</summary>
+    [Fact]
+    public void List_columns_can_be_turned_off() => OnUiThread(() =>
+    {
+        var settings = new AppSettings();
+        var vm = new MainViewModel(settings) { ListWidth = 500 };
+        Assert.False(vm.ShowPublisherColumn);
+        vm.ListWidth = 900;
+        Assert.True(vm.ShowPublisherColumn && vm.ShowRatingColumn && vm.ShowStatusColumn);
+
+        vm.ShowPublisherColumn = vm.ShowRatingColumn = vm.ShowStatusColumn = false;
+        Assert.Equal((0, 0, 0), (Ui.ListColumns.Instance.Publisher.Value, vm.RatingColumnWidth, vm.ListStatusColumnWidth));
+        Assert.True(vm.StatusColumnWidth >= 88); // 「リネーム」の表の幅は変えない
+        Assert.Equal((false, false, false), (settings.ShowPublisher, settings.ShowRating, settings.ShowStatus));
+
+        vm.ShowPublisherColumn = true;
+        vm.ListWidth = 500;
+        Assert.True(vm.ShowPublisherColumn); // 自分で出したら、狭くても出す
+        vm.ShowRatingColumn = vm.ShowStatusColumn = true;
+        // 言語を替えると状態の列の幅が変わるので、メーカーの列も計算し直す
+        var told = new List<string?>();
+        vm.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        var lang = Services.Loc.Instance.Language;
+        Services.Loc.Instance.Language = lang == "de" ? "en" : "de";
+        Services.Loc.Instance.Language = lang;
+        Assert.Contains(nameof(vm.ShowPublisherColumn), told);
+        Assert.Equal(96, Ui.ListColumns.Instance.PublisherMin);
+        vm.ListWidth = 310;
+        Assert.False(vm.ShowPublisherColumn); // タイトルが読めなくなるほど狭ければ出さない
+        vm.ListWidth = 900;
+        Assert.True(vm.ShowPublisherColumn);
+        return Task.CompletedTask;
+    });
+
+    /// <summary>入りきらない文字だけ縮める。下限より小さくはしない</summary>
+    [Fact]
+    public void Text_shrinks_only_when_it_does_not_fit() => OnUiThread(() =>
+    {
+        (double width, double scale) Fit(double need, double room)
+        {
+            var child = new Avalonia.Controls.Border { Width = need, Height = 20 };
+            var box = new Ui.ShrinkToFit { Child = child };
+            box.Measure(new Avalonia.Size(room, 100));
+            box.Arrange(new Avalonia.Rect(0, 0, room, 100));
+            return (box.DesiredSize.Width, child.RenderTransform?.Value.M11 ?? 1);
+        }
+        Assert.Equal((80, 1), Fit(80, 100));
+        var (w, k) = Fit(123, 100);
+        Assert.Equal(0.8, k, 6);
+        Assert.InRange(w, 90, 100);
+        Assert.Equal((100, 0.7), Fit(400, 100));
+
+        // 中身の幅があとから変わっても（文字サイズや名前を替えたとき）、縮めるかを決め直す
+        var text = new Avalonia.Controls.Border { Width = 100, Height = 20 };
+        var shrink = new Ui.ShrinkToFit { Child = text };
+        double Scale()
+        {
+            shrink.InvalidateMeasure();
+            shrink.Measure(new Avalonia.Size(160, 100));
+            shrink.Arrange(new Avalonia.Rect(0, 0, 160, 100));
+            return text.RenderTransform?.Value.M11 ?? 1;
+        }
+        Assert.Equal(1, Scale());
+        text.Width = 200;
+        Assert.InRange(Scale(), 0.7, 0.99);
+        text.Width = 100;
+        Assert.Equal(1, Scale());
+        return Task.CompletedTask;
+    });
+
+    /// <summary>機種の欄は、広い窓でだけ広げる</summary>
+    [Theory]
+    [InlineData(984, 250)]
+    [InlineData(1270, 280)]
+    [InlineData(1900, 330)]
+    public void System_column_grows_with_the_window(double body, double width) => Assert.Equal(width, Views.MainWindow.SystemColumnWidth(body));
+
+    /// <summary>本数は、どの言語でも「所有」と「未所有」の間で分ける</summary>
+    [Fact]
+    public void Count_text_splits_between_owned_and_missing()
+    {
+        var before = Services.Loc.Instance.Language;
+        try
+        {
+            foreach (var (code, _) in Services.Loc.Languages)
+            {
+                Services.Loc.Instance.Language = code;
+                var text = Services.Loc.F("OwnedMissing", 1234, 5);
+                Assert.Equal(1, text.Count(c => c is '／' or '/'));
+            }
+        }
+        finally { Services.Loc.Instance.Language = before; }
+    }
+
+    /// <summary>選べるフォントは、どれもファイルがそろっていて、名前も合っている（名前の間違いだと、黙って標準で表示されてしまう）</summary>
+    [Fact]
+    public void Bundled_fonts_can_be_loaded() => OnUiThread(() =>
+    {
+        foreach (var (key, family, _) in Ui.FontManager.Fonts.Skip(1))
+        {
+            var file = Directory.GetFiles(FontsFolder(), "*.ttf").Select(f => SkiaSharp.SKTypeface.FromFile(f)).FirstOrDefault(f => f.FamilyName == family);
+            Assert.True(file != null, key);
+            Assert.True(file!.ContainsGlyphs("あ漢ア亜A1"), key);
+        }
+        Assert.Equal(Ui.FontManager.Get("").ToString(), Ui.FontManager.Get("知らないキー").ToString());
+        return Task.CompletedTask;
+    });
+
+    private static string FontsFolder()
+    {
+        var dir = AppContext.BaseDirectory;
+        while (dir != null && !Directory.Exists(Path.Combine(dir, "src", "Assets", "Fonts"))) dir = Path.GetDirectoryName(dir);
+        return Path.Combine(dir!, "src", "Assets", "Fonts");
+    }
+
     private static async Task Until(Func<bool> done)
     {
         for (int i = 0; i < 500 && !done(); i++) await Task.Delay(20);

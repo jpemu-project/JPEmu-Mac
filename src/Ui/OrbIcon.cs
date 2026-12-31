@@ -18,7 +18,7 @@ public static class OrbIcon
     private const double ArtRadius = 20.8;
     private static readonly Point Center = new(24, 24);
 
-    private static readonly Dictionary<(string art, Color from, Color to, string style), IImage> Cache = new();
+    private static readonly Dictionary<(string art, Color from, Color to), IImage> Cache = new();
 
     public static IImage For(SystemConfig c) => Get(SystemPresets.KeyOf(c), c.IconKind, c.AutoIcon);
 
@@ -29,11 +29,10 @@ public static class OrbIcon
         var machine = auto ? preset : null;
         var parts = MachineIcons.Get(machine);
         var (from, to) = ThemeManager.AccentColors;
-        var style = ThemeManager.OrbStyle;
-        var key = (parts != null ? "m:" + machine : "k:" + kind, from, to, style);
+        var key = (parts != null ? "m:" + machine : "k:" + kind, from, to);
         if (Cache.TryGetValue(key, out var cached)) return cached;
 
-        var image = new VectorImage(48, 48, dc => Draw(dc, from, to, parts, kind, style == "Chrome"));
+        var image = new VectorImage(48, 48, dc => Draw(dc, from, to, parts, kind));
         Cache[key] = image;
         return image;
     }
@@ -68,8 +67,7 @@ public static class OrbIcon
 
     private static Pen Line(Color c, double width) => new(new SolidColorBrush(c), width, null, PenLineCap.Round, PenLineJoin.Round);
 
-    /// <param name="chrome">メタルのテーマ：水玉のふちに、光が回り込むクロームのリングを付ける</param>
-    private static void Draw(DrawingContext dc, Color from, Color to, IconPart[]? parts, string? kind, bool chrome)
+    private static void Draw(DrawingContext dc, Color from, Color to, IconPart[]? parts, string? kind)
     {
         var color = Mix(from, to, .5);
         {
@@ -95,24 +93,7 @@ public static class OrbIcon
             // 手前のつや
             dc.DrawEllipse(Vertical((0, White(.55)), (.55, White(.08)), (1, White(0))), null, new Point(24, 8.2), 13.5, 6.6);
             dc.DrawEllipse(null, Line(White(.42), .8), Center, BallRadius - 1, BallRadius - 1);
-            if (chrome) DrawChromeRing(dc);
         }
-    }
-
-    /// <summary>クロームのリング：明暗を斜めに何度も繰り返して、光が回り込んで見えるようにする</summary>
-    private static void DrawChromeRing(DrawingContext dc)
-    {
-        var ring = new LinearGradientBrush { StartPoint = At(0, 0), EndPoint = At(1, 1) };
-        Color[] stops =
-        {
-            Color.FromRgb(0x6F, 0x75, 0x7D), Colors.White, Color.FromRgb(0x8A, 0x90, 0x98), Color.FromRgb(0xF2, 0xF4, 0xF6),
-            Color.FromRgb(0x5D, 0x63, 0x6B), Color.FromRgb(0xE9, 0xEC, 0xEF), Color.FromRgb(0x7D, 0x83, 0x8B),
-        };
-        for (int i = 0; i < stops.Length; i++) ring.GradientStops.Add(new GradientStop(stops[i], i / (double)(stops.Length - 1)));
-        var edge = Color.FromRgb(0x4A, 0x50, 0x58);
-        dc.DrawEllipse(null, new Pen(ring, 3.2), Center, BallRadius - 1.6, BallRadius - 1.6);
-        dc.DrawEllipse(null, Line(edge, .7), Center, BallRadius, BallRadius);
-        dc.DrawEllipse(null, Line(Alpha(edge, .6), .5), Center, BallRadius - 3.3, BallRadius - 3.3);
     }
 
     /// <summary>絵を水玉に収まる最大の大きさにして、中央に置く</summary>

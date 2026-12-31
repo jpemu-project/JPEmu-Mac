@@ -10,7 +10,7 @@
 | SDL 2 | zlib License — Copyright (C) Sam Lantinga |
 | CommunityToolkit.Mvvm | MIT — Copyright (c) .NET Foundation and Contributors |
 | SharpCompress | MIT — Copyright (c) Adam Hathcock |
-| Great Vibes (font) | SIL Open Font License 1.1 |
+| Great Vibes, Zen Maru Gothic, M PLUS Rounded 1c, Hachi Maru Pop, DotGothic16 (fonts) | SIL Open Font License 1.1（OFL-*.txt） |
 | BIOS の指紋の表 / BIOS hash table (`src/Emulation/BiosHashes.txt`) | CC BY-SA 4.0 — made from `dat/System.dat` of [libretro-database](https://github.com/libretro/libretro-database) |
 
 エミュレーターのコア（libretro）は同梱していません。利用者の操作で、libretro の公式サイトから取得します。

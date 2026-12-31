@@ -71,6 +71,7 @@ public partial class MainWindow : AppWindow
         };
         UpdateDetailWidth();
         vm.UpdateColumns();
+        LayoutUpdated += OnFooterLayout;
         GameList.SelectionChanged += (_, _) => OnGameSelected(GameList);
         RenameList.SelectionChanged += (_, _) => OnGameSelected(RenameList);
         SystemList.SelectionChanged += (_, _) =>
@@ -101,6 +102,35 @@ public partial class MainWindow : AppWindow
     /// </summary>
     private void UpdateDetailWidth() =>
         Columns.ColumnDefinitions[2].Width = new GridLength(vm.IsManageMode ? 360 : 456);
+
+    /// <summary>機種の欄の幅。窓が狭いときは 250 のまま、広い窓では機種名が入りやすいように 330 まで広げる（真ん中の一覧は 510 以上残す）</summary>
+    public static double SystemColumnWidth(double body) => Math.Clamp(body - 456 - 534, 250, 330);
+
+    private void OnBodySizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged) Columns.ColumnDefinitions[0].Width = new GridLength(SystemColumnWidth(e.NewSize.Width));
+    }
+
+    /// <summary>下の欄の飾りに、左右の文字の間の空いている所を伝える。機種の一覧の下が大きく空いていれば、粒の高さも決める</summary>
+    private void OnFooterLayout(object? sender, EventArgs e)
+    {
+        double left = 0, right = 0;
+        foreach (var child in FooterGrid.Children)
+        {
+            if (!child.IsVisible) continue;
+            if (child == FooterLeft) left = child.DesiredSize.Width;
+            else right += child.DesiredSize.Width;
+        }
+        FooterArt.FreeFrom = Math.Round(24 + left);
+        FooterArt.FreeTo = Math.Round(FooterArt.Bounds.Width - 24 - right);
+
+        double used = 0;
+        if (SystemList.ItemCount > 0 && SystemList.ContainerFromIndex(SystemList.ItemCount - 1) is { IsVisible: true } last)
+            used = last.TranslatePoint(new Point(0, last.Bounds.Height), SystemList)?.Y ?? 0;
+        double rest = SystemList.Bounds.Height - used - 6;
+        rest = used > 0 && rest >= 56 ? Math.Round(rest) : 0;
+        if (SideFiller.Height != rest) SideFiller.Height = rest;
+    }
 
     private PlayWindow? playWindow;
     private HelpWindow? helpWindow;
@@ -211,6 +241,33 @@ public partial class MainWindow : AppWindow
             menu.Items.Add(item);
         }
         menu.Open(button);
+    }
+
+    /// <summary>「表示」：一覧に出す列のオン・オフ。続けて選べるように、押しても閉じない</summary>
+    private void OnColumnsClick(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        MenuItem? publisher = null, rating = null, status = null;
+        MenuItem Add(string label, Func<bool> get, Action<bool> set)
+        {
+            var item = new MenuItem { Header = Loc.T(label), ToggleType = MenuItemToggleType.CheckBox, StaysOpenOnClick = true };
+            item.Click += (_, _) => { set(!get()); Refresh(); };
+            menu.Items.Add(item);
+            return item;
+        }
+        publisher = Add("ColPublisher", () => vm.ShowPublisherColumn, on => vm.ShowPublisherColumn = on);
+        rating = Add("ColRating", () => vm.ShowRatingColumn, on => vm.ShowRatingColumn = on);
+        status = Add("ColStatus", () => vm.ShowStatusColumn, on => vm.ShowStatusColumn = on);
+        // 評価や状態を消すと、メーカーを出せる幅ができることがある
+        void Refresh()
+        {
+            publisher!.IsEnabled = vm.HasRoomForPublisher;
+            publisher.IsChecked = vm.ShowPublisherColumn;
+            rating!.IsChecked = vm.ShowRatingColumn;
+            status!.IsChecked = vm.ShowStatusColumn;
+        }
+        Refresh();
+        menu.Open((Button)sender);
     }
 
     /// <summary>テレビの画面をクリック：自分のスクショと自動プレビューを切り替える</summary>

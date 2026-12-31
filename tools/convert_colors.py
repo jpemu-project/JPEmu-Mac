@@ -11,6 +11,8 @@ for f in glob.glob('Colors.*.xaml'):
     s=re.sub(r'\b(RadiusX|RadiusY)="([\d.]+)"',lambda m:f'{m.group(1)}="{float(m.group(2))*100:g}%"',s)
     s=s.replace('DropShadowEffect ','DropShadowDirectionEffect ')
     s=re.sub(r'\s*<x:Null x:Key="[^"]*" />','',s)
+    s=s.replace('clr-namespace:JPEmuRenamer.Ui','using:JPEmuRenamer.Ui').replace('pack://application:,,,/JPEmuRenamer;component/','pack://application:,,,/')
+    s=re.sub(r'<ui:SkinSlice.Emblem><BitmapImage UriSource="pack://application:,,,/([^"]+)" /></ui:SkinSlice.Emblem>',r'<ui:SkinSlice.Emblem><ImageBrush Source="avares://JPEmuMac/\1" /></ui:SkinSlice.Emblem>',s)
     s=s.replace('ImageSource="pack://application:,,,/','Source="avares://JPEmuMac/')
     s=re.sub(r'ViewportUnits="Absolute" Viewport="','DestinationRect="',s)
     s=s.replace(' ViewboxUnits="Absolute"','')

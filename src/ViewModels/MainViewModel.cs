@@ -73,6 +73,7 @@ public partial class MainViewModel : ObservableObject
         {
             foreach (var s in Systems) s.RefreshIcon();
         };
+        Ui.FontManager.Changed += TextWidthChanged;
         Loc.Instance.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName != nameof(Loc.Language)) return;
@@ -81,8 +82,8 @@ public partial class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(LaunchButtonText));
             OnPropertyChanged(nameof(SortButtonText));
             OnPropertyChanged(nameof(SortTip));
-            Ui.ThemeManager.ApplyFont(Loc.Instance.Language);
-            UpdateColumns();
+            // フォントを選び直すと、列の幅も TextWidthChanged で計算し直される
+            Ui.FontManager.ApplyLanguage();
             _ = ReloadAsync();
         };
     }
@@ -122,7 +123,50 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>この幅より狭い一覧では、メーカーの列を隠す</summary>
     public const double NarrowListWidth = 720;
-    public bool ShowPublisherColumn => ListWidth <= 0 || ListWidth >= NarrowListWidth;
+    /// <summary>メーカーの列を出すか。「表示」で選んでいればそのとおり、選んでいなければ一覧の幅で決める</summary>
+    public bool ShowPublisherColumn
+    {
+        get => HasRoomForPublisher && (settings.ShowPublisher ?? (ListWidth <= 0 || ListWidth >= NarrowListWidth));
+        set { settings.ShowPublisher = value; ColumnsChanged(); }
+    }
+    /// <summary>メーカーの列（最低 96）を出しても、タイトルに 160 以上残るか。残らないときは、選んでいても出さない（タイトルが消えてしまう）</summary>
+    public bool HasRoomForPublisher =>
+        ListWidth <= 0 || ListWidth - 70 - RatingColumnWidth - ListStatusColumnWidth - 96 >= 160;
+
+    public bool ShowRatingColumn
+    {
+        get => settings.ShowRating;
+        set { settings.ShowRating = value; ColumnsChanged(); }
+    }
+    public bool ShowStatusColumn
+    {
+        get => settings.ShowStatus;
+        set { settings.ShowStatus = value; ColumnsChanged(); }
+    }
+
+    private void ColumnsChanged()
+    {
+        Save();
+        NotifyColumns();
+    }
+
+    /// <summary>フォントや言語が変わった：文字の幅から決めている列の幅と、メーカーを出せるかを計算し直す</summary>
+    private void TextWidthChanged()
+    {
+        OnPropertyChanged(nameof(StatusColumnWidth));
+        NotifyColumns();
+    }
+
+    private void NotifyColumns()
+    {
+        UpdateColumns();
+        foreach (var name in new[] { nameof(ShowPublisherColumn), nameof(ShowRatingColumn), nameof(ShowStatusColumn) })
+            OnPropertyChanged(name);
+    }
+
+    public double RatingColumnWidth => ShowRatingColumn ? 84 : 0;
+    /// <summary>「プレイ」の一覧の状態の列（隠しているときは 0。「リネーム」の表は StatusColumnWidth のまま）</summary>
+    public double ListStatusColumnWidth => ShowStatusColumn ? StatusColumnWidth : 0;
 
     partial void OnListWidthChanged(double value) => UpdateColumns();
 
@@ -134,7 +178,10 @@ public partial class MainViewModel : ObservableObject
         c.PublisherMin = show ? 96 : 0;
         c.Publisher = show ? new(0.3, Avalonia.Controls.GridUnitType.Star) : new(0);
         c.ShowPublisher = show;
-        c.Status = new(StatusColumnWidth);
+        c.Rating = new(RatingColumnWidth);
+        c.ShowRating = ShowRatingColumn;
+        c.Status = new(ListStatusColumnWidth);
+        c.ShowStatus = ShowStatusColumn;
         // リネーム画面の表の「状態」の列も、いちばん長い状態の言葉が収まる幅にする（最低 100）
         c.RStatus = new(Math.Max(100, StatusColumnWidth + 12));
     }
@@ -524,7 +571,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>この幅より狭い一覧では、並び替えのボタンに並び順を書かない（ToolTip で見せる）</summary>
-    public const double ShortSortWidth = 520;
+    public const double ShortSortWidth = 640;
     public string? SortTip
     {
         get
