@@ -179,13 +179,11 @@
 
     <!-- 地：窓の背景（BgBrush）の上に、テーマの模様（磨き目・波・七宝）を重ねる。
          模様は画面の拡大率に合わせて大きくしない（細かさを保つ）ので、拡大する枠の外に置く -->
-    <Grid>
+    <Grid x:Name="RootArea" SizeChanged="OnRootSizeChanged">
     <Rectangle Fill="{DynamicResource WindowGroundBrush}" IsHitTestVisible="False" />
     <Rectangle Fill="{DynamicResource WindowSheenBrush}" IsHitTestVisible="False" />
-    <LayoutTransformControl ui:SkinBorder.Zoom="{Binding UiScale}">
-        <LayoutTransformControl.LayoutTransform>
-            <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}" />
-        </LayoutTransformControl.LayoutTransform>
+    <!-- 表示倍率。窓に入りきらないときは、入る大きさまで下げる（UpdateScale） -->
+    <LayoutTransformControl x:Name="Zoomer">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -195,7 +193,7 @@
 
         <!-- ヘッダー -->
         <Border Grid.Row="0" Classes="header" Background="Transparent" Padding="20,12,20,6">
-            <Grid>
+            <Grid x:Name="HeaderGrid">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -232,7 +230,7 @@
                 </ui:SkinBorder>
 
                 <!-- 検索欄は長くなりすぎないよう幅に上限をつけ、左に寄せる -->
-                <Grid Grid.Column="2" Margin="16,0" VerticalAlignment="Center">
+                <Grid x:Name="SearchArea" Grid.Column="2" Margin="16,0" VerticalAlignment="Center">
                     <!-- 左の列だけに置き、最大 420 まで。ウィンドウが狭いときは縮む -->
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="100*" MaxWidth="420" />
@@ -504,7 +502,7 @@
                     <!-- 整理（管理表）：へこんだ枠の中に置く -->
                     <ui:SkinBorder Theme="{StaticResource SoftWell}" Skin="{DynamicResource SkinListWell}" Padding="7,5" IsVisible="{Binding IsManageMode}">
                         <DockPanel>
-                            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ListHeaderLineBrush}" BorderThickness="0,0,0,1" Padding="8,4,18,4">
+                            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ListHeaderLineBrush}" BorderThickness="0,0,0,1" Padding="8,4,18,4" ClipToBounds="True">
                                 <Grid TextElement.Foreground="{DynamicResource ListMutedBrush}" TextElement.FontSize="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="34" />
@@ -620,7 +618,7 @@
                     <!-- 遊ぶ：プレビューと起動 -->
                     <DockPanel IsVisible="{Binding !IsManageMode}">
                         <!-- テレビ風の枠：浮き上がったカードに、へこんだ画面を埋め込む -->
-                        <ContentControl DockPanel.Dock="Top" Height="320" Theme="{StaticResource TvCard}" Padding="12,12,12,4">
+                        <ContentControl x:Name="TvBox" DockPanel.Dock="Top" Height="320" Theme="{StaticResource TvCard}" Padding="12,12,12,4">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
@@ -792,7 +790,9 @@
                     </DockPanel>
 
                     <!-- 整理：リネーム前後の比較 -->
-                    <StackPanel IsVisible="{Binding IsManageMode}">
+                    <ScrollViewer Theme="{StaticResource ShadowScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  IsVisible="{Binding IsManageMode}">
+                    <StackPanel Margin="18,0,18,12">
                         <ui:SkinBorder Theme="{StaticResource SoftWell}" Padding="16"
                                 DataContext="{Binding SelectedItem}">
                             <StackPanel>
@@ -822,6 +822,7 @@
                             </StackPanel>
                         </ui:SkinBorder>
                     </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </Border>
         </Grid>

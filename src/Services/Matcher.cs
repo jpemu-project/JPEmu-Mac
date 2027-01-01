@@ -22,6 +22,7 @@ public static class Matcher
         var items = new List<GameItem>();
         var matchedTitles = new HashSet<string>(StringComparer.Ordinal);
         var takenTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var blocked = new List<(int index, string path)>();
 
         // 複数のファイルで1本になるゲーム：.cue などと、その中で使っているトラック（.bin など）が両方あるときは、
         // 1つのゲームとして .cue の行だけを出す（トラックの名前を変えたり動かしたりすると、読み込めなくなる）
@@ -83,8 +84,7 @@ public static class Matcher
                 takenTargets.Add(targetFull);
                 items.Add(new GameItem(firstForTitle ? MatchStatus.Match : MatchStatus.Duplicate, d.Title, d, rom, target, usedBy, keep));
             }
-            else if (!firstForTitle || takenTargets.Contains(targetFull) ||
-                     (File.Exists(targetFull) && !SamePath(targetFull, rom.Path)))
+            else if (!firstForTitle || takenTargets.Contains(targetFull))
             {
                 items.Add(new GameItem(MatchStatus.Duplicate, d.Title, d, rom, target, usedBy, keep));
             }
@@ -92,7 +92,24 @@ public static class Matcher
             {
                 takenTargets.Add(targetFull);
                 items.Add(new GameItem(MatchStatus.NameDiff, d.Title, d, rom, target, usedBy, keep));
+                if (File.Exists(targetFull) && !SamePath(targetFull, rom.Path)) blocked.Add((items.Count - 1, targetFull));
             }
+        }
+
+        // 名前がふさがっているもの：ふさいでいる ROM の名前も変わるなら、順に（入れ替わっているときも）直せる。変わらないなら重複
+        var byPath = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < items.Count; i++)
+            if (items[i].Rom is { } rom) byPath.TryAdd(Storage.Nfc(rom.Path), i);
+        var waiters = new Dictionary<int, int>();   // ふさいでいる行 → 待っている行（同じ名前を待つ行は1つだけ）
+        var stuck = new Stack<int>();
+        foreach (var (index, path) in blocked)
+            if (byPath.TryGetValue(Storage.Nfc(path), out var other) && items[other].CanRename) waiters[other] = index;
+            else stuck.Push(index);
+        while (stuck.TryPop(out var index))
+        {
+            var i = items[index];
+            items[index] = new GameItem(MatchStatus.Duplicate, i.Dat!.Title, i.Dat, i.Rom, i.TargetFileName, i.UsedBy, i.KeepInPlace);
+            if (waiters.Remove(index, out var next)) stuck.Push(next);
         }
 
         // DATにあるが手元に無いタイトル（タイトル単位で1行）

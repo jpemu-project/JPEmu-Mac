@@ -23,7 +23,9 @@ public static class DatParser
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         using var stream = OpenDat(path);
         using var buffered = new BufferedStream(stream);
-        return LooksLikeXml(buffered) ? ParseXml(buffered) : ParseClrMamePro(buffered);
+        var (games, isDat) = LooksLikeXml(buffered) ? ParseXml(buffered) : ParseClrMamePro(buffered);
+        // DAT ではないファイルを選んだときに、何も言わずに0件にしない（見出しだけで中身が0件の DAT は、そのまま受け取る）
+        return games.Count > 0 || isDat ? games : throw new InvalidDataException(Loc.T("DatNotDat"));
     }
 
     /// <summary>DATのファイルを開く。ZIP なら中の最初の .dat / .xml を開く</summary>
@@ -33,7 +35,7 @@ public static class DatParser
             return File.OpenRead(path);
         var zip = ZipFile.OpenRead(path);
         var entry = zip.Entries.FirstOrDefault(e => e.Name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
-                    ?? throw new InvalidDataException("ZIP の中に .dat / .xml がありません");
+                    ?? throw new InvalidDataException(Loc.T("DatNotDat"));
         // ZIP を閉じるとエントリーも読めなくなるので、メモリに写してから閉じる
         var ms = new MemoryStream();
         using (var s = entry.Open()) s.CopyTo(ms);
@@ -57,7 +59,7 @@ public static class DatParser
 
     // ---------- XML（OfflineList / Logiqx） ----------
 
-    private static List<DatEntry> ParseXml(Stream stream)
+    private static (List<DatEntry> games, bool isDat) ParseXml(Stream stream)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
         XDocument doc;
@@ -71,7 +73,7 @@ public static class DatParser
             if (Child(game, "title") != null) ParseOfflineListGame(game, list);
             else ParseLogiqxGame(game, list);
         }
-        return list;
+        return (list, doc.Root is { } root && (Is(root, "datafile") || Is(root, "dat") || Is(root, "mame") || Is(root, "softwarelist")));
     }
 
     private static void ParseOfflineListGame(XElement game, List<DatEntry> list)
@@ -159,7 +161,7 @@ public static class DatParser
 
     // ---------- clrmamepro のテキスト形式 ----------
 
-    private static List<DatEntry> ParseClrMamePro(Stream stream)
+    private static (List<DatEntry> games, bool isDat) ParseClrMamePro(Stream stream)
     {
         string text;
         using (var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
@@ -233,7 +235,7 @@ public static class DatParser
             }
             else i++;
         }
-        return list;
+        return (list, tokens.Count > 1 && tokens[1] == "(" && tokens[0].ToLowerInvariant() is "clrmamepro" or "emulator");
     }
 
     /// <summary>「(」の位置から、対応する「)」の次の位置を返す</summary>

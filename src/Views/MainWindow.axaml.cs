@@ -64,12 +64,13 @@ public partial class MainWindow : AppWindow
         {
             if (e.PropertyName is nameof(MainViewModel.SelectedItem) or nameof(MainViewModel.SelectedSystem) or nameof(MainViewModel.IsManageMode))
                 preview.Select(vm.SelectedSystem?.Config, vm.SelectedItem, !vm.IsManageMode);
-            if (e.PropertyName == nameof(MainViewModel.IsManageMode)) UpdateDetailWidth();
+            if (e.PropertyName == nameof(MainViewModel.IsManageMode)) UpdateBodyColumns();
+            if (e.PropertyName == nameof(MainViewModel.UiScale)) UpdateScale();
             if (e.PropertyName == nameof(MainViewModel.PreviewDisplay)) preview.SetDisplay(vm.PreviewDisplay);
             if (e.PropertyName is nameof(MainViewModel.SelectedItem) or nameof(MainViewModel.ItemsView)) SyncGames();
             if (e.PropertyName == nameof(MainViewModel.SelectedSystem)) SyncSystems();
         };
-        UpdateDetailWidth();
+        UpdateScale();
         vm.UpdateColumns();
         LayoutUpdated += OnFooterLayout;
         GameList.SelectionChanged += (_, _) => OnGameSelected(GameList);
@@ -96,24 +97,75 @@ public partial class MainWindow : AppWindow
         RestoreWindowPlacement(vm.Settings);
     }
 
+    /// <summary>これより狭い・低い大きさ（表示倍率を掛ける前）では並べきれないので、表示倍率のほうを下げる</summary>
+    public const double MinLayoutWidth = 880, MinLayoutHeight = 460;
+
+    /// <summary>実際に使う表示倍率。選んだ倍率では窓に入りきらないとき、全部が入る大きさまで下げる（右の欄や起動ボタンが窓の外に出ないように）</summary>
+    public static double EffectiveScale(double wanted, double width, double height, double needWidth) =>
+        Math.Max(0.5, Math.Min(wanted, Math.Min(width / Math.Max(MinLayoutWidth, needWidth), height / MinLayoutHeight)));
+
+    private readonly ScaleTransform rootScale = new();
+    /// <summary>いちばん上の段（ロゴ・ボタン・検索欄）を並べるのに要る幅。言語とフォントで変わる</summary>
+    private double headerNeed;
+
+    private void OnRootSizeChanged(object sender, SizeChangedEventArgs e) => UpdateScale();
+
+    private void UpdateScale()
+    {
+        var area = RootArea.Bounds;
+        double scale = area.Width < 1 || area.Height < 1 ? vm.UiScale : EffectiveScale(vm.UiScale, area.Width, area.Height, headerNeed);
+        if (Zoomer.LayoutTransform != null && Math.Abs(rootScale.ScaleX - scale) < 0.0005) return;
+        rootScale.ScaleX = rootScale.ScaleY = scale;
+        Zoomer.LayoutTransform = rootScale;
+        SkinBorder.SetZoom(Zoomer, scale);
+    }
+
     /// <summary>
-    /// 右の詳細欄の幅：プレイ画面ではテレビ風のプレビューを大きく見せるため広く、
-    /// リネーム画面では一覧のファイル名が読めるよう従来の幅にする
+    /// 本体の左（機種）と右（詳細）の列の幅。真ん中の一覧に 360 残すように、狭いときは右の欄、次に機種の欄を縮める
     /// </summary>
-    private void UpdateDetailWidth() =>
-        Columns.ColumnDefinitions[2].Width = new GridLength(vm.IsManageMode ? 360 : 456);
+    public static (double system, double detail) ColumnWidths(double body, double wantedDetail)
+    {
+        double system = SystemColumnWidth(body);
+        double detail = Math.Clamp(body - system - 360, Math.Min(320, wantedDetail), wantedDetail);
+        return (Math.Clamp(body - 360 - detail, 200, system), detail);
+    }
+
+    /// <summary>
+    /// 右の欄のテレビの高さ。欄が狭いときは形を保って小さくし、窓が低いときは、下の起動ボタンなど（210）が隠れないように低くする
+    /// </summary>
+    public static double TvHeight(double detail, double body) =>
+        Math.Round(Math.Clamp(Math.Min((detail - 30) * 320 / 426, body - 18 - 210), 120, 320));
+
+    private void UpdateBodyColumns()
+    {
+        var body = Columns.Bounds;
+        if (body.Width < 1) return;
+        // プレイ画面ではテレビ風のプレビューを大きく見せるため広く、リネーム画面では一覧のファイル名が読めるよう狭くする
+        var (system, detail) = ColumnWidths(body.Width, vm.IsManageMode ? 360 : 456);
+        Columns.ColumnDefinitions[0].Width = new GridLength(system);
+        Columns.ColumnDefinitions[2].Width = new GridLength(detail);
+        TvBox.Height = TvHeight(detail, body.Height);
+    }
 
     /// <summary>機種の欄の幅。窓が狭いときは 250 のまま、広い窓では機種名が入りやすいように 330 まで広げる（真ん中の一覧は 510 以上残す）</summary>
     public static double SystemColumnWidth(double body) => Math.Clamp(body - 456 - 534, 250, 330);
 
     private void OnBodySizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (e.WidthChanged) Columns.ColumnDefinitions[0].Width = new GridLength(SystemColumnWidth(e.NewSize.Width));
+        UpdateBodyColumns();
     }
 
     /// <summary>下の欄の飾りに、左右の文字の間の空いている所を伝える。機種の一覧の下が大きく空いていれば、粒の高さも決める</summary>
     private void OnFooterLayout(object? sender, EventArgs e)
     {
+        // 上の段を並べるのに要る幅：検索欄は 130 まで縮めてよいとして数える（40 は左右の余白）
+        double need = Math.Ceiling(HeaderGrid.Children.Where(c => c != SearchArea).Sum(c => c.DesiredSize.Width) + SearchArea.Margin.Left + SearchArea.Margin.Right + 130 + 40);
+        if (need != headerNeed)
+        {
+            headerNeed = need;
+            Dispatcher.UIThread.Post(UpdateScale);
+        }
+
         double left = 0, right = 0;
         foreach (var child in FooterGrid.Children)
         {

@@ -51,6 +51,7 @@ public partial class PlayWindow : AppWindow
         session.Message += msg => Dispatcher.UIThread.Post(() => ShowOsd(msg));
         session.Loading += msg => Dispatcher.UIThread.Post(() => StatusText.Text = msg);
         session.SpeedChanged += () => Dispatcher.UIThread.Post(OnSpeedChanged);
+        session.SlotChanged += () => Dispatcher.UIThread.Post(() => { if (MenuLayer.IsVisible) BuildMenu(); });
         session.Hotkey += name => Dispatcher.UIThread.Post(() => OnHotkey(name));
         session.GeometryChanged += () => Dispatcher.UIThread.Post(UpdateLayoutSize);
         session.Stopped += () => Dispatcher.UIThread.Post(OnSessionStopped);
@@ -260,6 +261,8 @@ public partial class PlayWindow : AppWindow
 
     // ---------- 全画面 ----------
 
+    private bool wasMaximized;
+
     private void SetFullscreen(bool on)
     {
         if (on == fullscreen) return;
@@ -268,6 +271,7 @@ public partial class PlayWindow : AppWindow
         {
             if (!string.IsNullOrEmpty(settings.FullscreenMode))
                 modeChanged = DisplayInfo.ChangeMode(settings.FullscreenMode);
+            wasMaximized = WindowState == WindowState.Maximized;
             WindowState = WindowState.FullScreen;
             Cursor = new Cursor(StandardCursorType.None);
         }
@@ -278,7 +282,8 @@ public partial class PlayWindow : AppWindow
                 DisplayInfo.RestoreMode();
                 modeChanged = false;
             }
-            WindowState = WindowState.Normal;
+            // 最大化していた窓は、最大化に戻す
+            WindowState = wasMaximized ? WindowState.Maximized : WindowState.Normal;
             Cursor = null;
         }
         fullscreen = on;
@@ -453,8 +458,7 @@ public partial class PlayWindow : AppWindow
                 CloseMenu();
                 break;
             case "SlotNext":
-                session.ChangeSlot(1);
-                Dispatcher.UIThread.Post(BuildMenu, DispatcherPriority.Background);
+                session.ChangeSlot(1); // 変わったら SlotChanged でメニューを書き直す
                 break;
             case "Fast":
                 session.CycleFast(); // 変わったら OnSpeedChanged がメニューを書き直す

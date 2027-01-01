@@ -30,16 +30,25 @@ public static class RomArchiver
         using (var zip = Archives.OpenZip(zipPath))
         {
             var entries = zip.Entries.Where(e => !string.IsNullOrEmpty(e.Name)).ToList();
-            if (entries.Count != 1) return null;
+            if (entries.Count != 1 || entries[0].IsEncrypted) return null;
             var entry = entries[0];
             target = Path.Combine(dir, Path.GetFileNameWithoutExtension(zipPath) + Path.GetExtension(entry.Name));
             if (File.Exists(target)) return null;
             tmp = target + ".jpemu-tmp";
-            entry.ExtractToFile(tmp, true);
-            if (new FileInfo(tmp).Length != entry.Length)
+            try
             {
-                File.Delete(tmp);
-                return null;
+                entry.ExtractToFile(tmp, true);
+                // .NET は ZIP の CRC を確かめないので、壊れた中身でも最後まで取り出せてしまう
+                if (!SameContent(tmp, entry.Length, entry.Crc32))
+                {
+                    File.Delete(tmp);
+                    return null;
+                }
+            }
+            catch
+            {
+                Discard(tmp);
+                throw;
             }
         }
         File.Move(tmp, target);
@@ -64,15 +73,7 @@ public static class RomArchiver
         try
         {
             Archives.Extract(archivePath, entry.FullName, tmp);
-            bool ok = new FileInfo(tmp).Length == entry.Length;
-            if (ok && entry.Crc is uint crc)
-            {
-                using var s = File.OpenRead(tmp);
-                var h = new System.IO.Hashing.Crc32();
-                h.Append(s);
-                ok = h.GetCurrentHashAsUInt32() == crc;
-            }
-            if (!ok)
+            if (!SameContent(tmp, entry.Length, entry.Crc))
             {
                 File.Delete(tmp);
                 return null;
@@ -80,7 +81,7 @@ public static class RomArchiver
         }
         catch
         {
-            try { File.Delete(tmp); } catch { }
+            Discard(tmp);
             return null;
         }
         File.Move(tmp, target);
@@ -89,23 +90,50 @@ public static class RomArchiver
         return target;
     }
 
+    /// <summary>取り出したファイルの大きさと CRC が、圧縮ファイルの記録と同じか（CRC の記録が無ければ、大きさだけを見る）</summary>
+    private static bool SameContent(string path, long length, uint? crc)
+    {
+        if (new FileInfo(path).Length != length) return false;
+        if (crc == null) return true;
+        using var s = File.OpenRead(path);
+        var h = new System.IO.Hashing.Crc32();
+        h.Append(s);
+        return h.GetCurrentHashAsUInt32() == crc;
+    }
+
+    /// <summary>作りかけのファイルを残さない</summary>
+    private static void Discard(string tmp)
+    {
+        try { File.Delete(tmp); } catch { }
+    }
+
     /// <summary>ROMを同じフォルダの同じ名前のZIPにする。できたZIPのパス（飛ばしたときは null）</summary>
     public static string? Compress(string romPath)
     {
         string target = Path.ChangeExtension(romPath, ".zip");
         if (File.Exists(target)) return null;
         string tmp = target + ".jpemu-tmp";
-        using (var zip = ZipFile.Open(tmp, ZipArchiveMode.Create))
-            zip.CreateEntryFromFile(romPath, Path.GetFileName(romPath), CompressionLevel.Optimal);
-        // 書けたかを確かめてから元を消す
-        using (var check = ZipFile.OpenRead(tmp))
+        try
         {
-            if (check.Entries.Count != 1 || check.Entries[0].Length != new FileInfo(romPath).Length)
+            // 前に途中で終わったときの残りがあると作れないので、先に消す
+            File.Delete(tmp);
+            using (var zip = ZipFile.Open(tmp, ZipArchiveMode.Create))
+                zip.CreateEntryFromFile(romPath, Path.GetFileName(romPath), CompressionLevel.Optimal);
+            // 書けたかを確かめてから元を消す
+            bool ok;
+            using (var check = ZipFile.OpenRead(tmp))
+                ok = check.Entries.Count == 1 && check.Entries[0].Length == new FileInfo(romPath).Length;
+            if (!ok)
             {
-                check.Dispose();
                 File.Delete(tmp);
                 return null;
             }
+        }
+        catch
+        {
+            // ROM をほかのソフトが使っているとき（CreateEntryFromFile が失敗する）など
+            Discard(tmp);
+            throw;
         }
         File.Move(tmp, target);
         MoveToRecycleBin(romPath);

@@ -917,6 +917,12 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(HasRenameCandidates));
     }
 
+    private static void ForgetScans(string systemId, IEnumerable<string> paths)
+    {
+        try { lock (ScanLock(systemId)) Storage.ForgetCache(systemId, paths); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
     [RelayCommand]
     private async Task RunRename()
     {
@@ -950,6 +956,7 @@ public partial class MainViewModel : ObservableObject
                 var saves = new SaveCarrier(settings, sys);
                 var r = Renamer.Execute(targets, sys, insideZip, saves);
                 if (unknown.Count > 0) Renamer.MoveFiles(unknown, sys.UnknownFolder, r, saves);
+                ForgetScans(sys.Id, r.Run.Records.SelectMany(x => new[] { x.From, x.To }));
                 return (r, r.Run.Records.Count == 0 || Storage.AddHistory(r.Run));
             });
         }
@@ -960,7 +967,7 @@ public partial class MainViewModel : ObservableObject
         }
         finally { SetWorking(false); }
 
-        var msg = Loc.F("RenameDone", result.Run.Records.Count - result.Moved.Count, result.Skipped);
+        var msg = Loc.F("RenameDone", result.Run.FileCount - result.Moved.Count, result.Skipped);
         if (result.Moved.Count > 0) msg += "\n" + Loc.F("UnknownMoved", result.Moved.Count);
         if (!recorded) msg += "\n" + Loc.T("HistoryNotSaved");
         if (result.Errors.Count > 0) msg += "\n\n" + string.Join("\n", result.Errors.Take(10));
@@ -1017,7 +1024,7 @@ public partial class MainViewModel : ObservableObject
         RenameRun last;
         try { last = await Task.Run(() => history.LastOrDefault(Renamer.CanUndoAny)) ?? history[^1]; }
         finally { SetWorking(false); }
-        if (Confirm?.Invoke(Loc.F("ConfirmUndo", last.At.ToString("yyyy/MM/dd HH:mm"), last.Records.Count)) != true) return;
+        if (Confirm?.Invoke(Loc.F("ConfirmUndo", last.At.ToString("yyyy/MM/dd HH:mm"), last.FileCount)) != true) return;
 
         var errors = new List<string>();
         int count = 0;
@@ -1025,7 +1032,13 @@ public partial class MainViewModel : ObservableObject
         SetWorking(true);
         try
         {
-            count = await Task.Run(() => Renamer.Undo(last, errors, system != null ? new SaveCarrier(settings, system) : null));
+            count = await Task.Run(() =>
+            {
+                var paths = last.Records.Select(Storage.ResolveRecord).SelectMany(x => new[] { x.from, x.to }).ToList();
+                int n = Renamer.Undo(last, errors, system != null ? new SaveCarrier(settings, system) : null);
+                ForgetScans(last.SystemId, paths);
+                return n;
+            });
             if (last.Records.Count == 0) history.Remove(last);
             await Task.Run(() => Storage.SaveHistory(history));
         }
@@ -1034,7 +1047,7 @@ public partial class MainViewModel : ObservableObject
         finally { SetWorking(false); }
 
         var msg = Loc.F("UndoDone", count);
-        if (last.Records.Count > 0) msg += "\n" + Loc.F("UndoKept", last.Records.Count);
+        if (last.Records.Count > 0) msg += "\n" + Loc.F("UndoKept", last.FileCount);
         if (errors.Count > 0) msg += "\n\n" + string.Join("\n", errors.Take(10));
         Info?.Invoke(msg);
         await ReloadAsync();

@@ -348,6 +348,8 @@ public static class Storage
         }
     }
 
+    public static bool SameGame(GameOverrides a, GameOverrides b) => JsonSerializer.Serialize(a, Json) == JsonSerializer.Serialize(b, Json);
+
     public static void SaveGame(string gameKey, GameOverrides game)
     {
         if (game.LoadFailed) return;
@@ -492,6 +494,18 @@ public static class Storage
         Directory.CreateDirectory(CacheDir);
         var stored = roms.Select(r => r.WithPath(ToStoredPath(r.Path))).ToList();
         WriteAtomic(System.IO.Path.Combine(CacheDir, systemId + ".json"), JsonSerializer.Serialize(stored, Json));
+    }
+
+    /// <summary>
+    /// 名前を変えたファイルの読み込みの記録を消す。2本の名前を入れ替えると、大きさも日時も同じことがあり、
+    /// 前の記録（入れ替える前の CRC）がそのまま使われてしまう
+    /// </summary>
+    public static void ForgetCache(string systemId, IEnumerable<string> paths)
+    {
+        var gone = paths.Select(Nfc).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var cache = LoadCache(systemId);
+        var keep = cache.Where(kv => !gone.Contains(Nfc(kv.Key))).Select(kv => kv.Value).ToList();
+        if (keep.Count != cache.Count) SaveCache(systemId, keep);
     }
 
     public static void DeleteCache(string systemId)

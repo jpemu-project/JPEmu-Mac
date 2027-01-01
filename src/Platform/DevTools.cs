@@ -219,6 +219,31 @@ internal static class DevTools
                 AppLog.Write("tap " + arg + " スロット=" + ses.Slot);
                 break;
             }
+            case "state":
+            {
+                // 窓の状態を変える（state=Maximized）。空なら、いまの状態を記録するだけ
+                var w = (Window)top;
+                if (arg != "") { w.WindowState = Enum.Parse<WindowState>(arg); await Task.Delay(700); }
+                AppLog.Write($"窓の状態={w.WindowState} {w.ClientSize}");
+                break;
+            }
+            case "gameset":
+            {
+                // 遊ぶ画面とメイン画面の両方で、同じゲームの設定を変える（gameset=音量:スロットの数）。保存された中身を記録する
+                var v = arg.Split(':').Select(int.Parse).ToArray();
+                var play = App.Windows.OfType<PlayWindow>().Last();
+                var inPlay = (PlayContext)typeof(PlayWindow).GetField("context", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(play)!;
+                inPlay.Layer("Game").Volume = v[0];
+                inPlay.Save();
+                var inMain = new PlayContext(vm.Settings, vm.SelectedSystem!.Config, vm.SelectedItem!.Rom!.Crc.ToString("X8"), "", vm.Save);
+                inMain.Layer("Game").StateSlots = v[1];
+                inMain.Save();
+                var saved = Storage.LoadGame(inMain.GameKey!).Play;
+                AppLog.Write($"保存された設定：音量={saved.Volume} スロットの数={saved.StateSlots}");
+                ((Emulation.EmulatorSession)typeof(PlayWindow).GetField("session", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(play)!).ApplySettings(inPlay.Resolve());
+                await Task.Delay(500);
+                break;
+            }
             case "dumplog": break;
             default: throw new ArgumentException(name);
         }
