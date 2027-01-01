@@ -265,7 +265,8 @@ internal static class DevTools
                 var langs = Loc.Languages.Select(l => l.code).Where((_, n) => v.Length < 3 || n % 2 == int.Parse(v[2])).ToList(); // 3つ目の数で、言語を半分ずつに分けられる
                 var fonts = Ui.FontManager.Fonts.Select(f => f.key).ToList();
                 var steps = new[] { "Preview", "Boxart", "Title", "Snap" }.SelectMany(shown => fonts.SelectMany(font => langs.Select(lang => (shown, font, lang)))) // 言語だけを替えていく
-                    .Concat(langs.SelectMany(lang => fonts.Select(font => (shown: "Preview", font, lang)))); // フォントだけを替えていく
+                    .Concat(langs.SelectMany(lang => fonts.Select(font => (shown: "Preview", font, lang)))) // フォントだけを替えていく
+                    .Concat(langs.SelectMany(lang => fonts.SelectMany(font => new[] { "Preview", "Boxart", "Title", "Snap" }.Select(shown => (shown, font, lang))))); // 選ぶボタンだけを替えていく
                 {
                     string? lastFont = null;
                     foreach (var (shown, font, lang) in steps)
@@ -290,7 +291,7 @@ internal static class DevTools
                             total++;
                             if (scale < 1) small++;
                             least = Math.Min(least, scale);
-                            if (need > room + 0.6 || Math.Abs(off) > 2) { cut++; AppLog.Write($"切れる {lang} {font} {shown} {t.Text} {need:0.0} > {room:0.0} ずれ={off:0.0} 倍率={scale:0.00}"); }
+                            if (need > room + 0.6 || Math.Abs(off) > 1.5) { cut++; AppLog.Write($"切れる {lang} {font} {shown} {t.Text} {need:0.0} > {room:0.0} ずれ={off:0.0} 倍率={scale:0.00}"); }
                         }
                     }
                 }
