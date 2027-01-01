@@ -2,6 +2,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace JPEmuRenamer.Ui;
 
@@ -53,6 +54,31 @@ public sealed class ShrinkToFit : Decorator
     private const double Slack = 2;
 
     private double scale = 1;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != ChildProperty) return;
+        if (change.OldValue is TextBlock old) old.PropertyChanged -= OnTextChanged;
+        if (change.NewValue is TextBlock text) text.PropertyChanged += OnTextChanged;
+    }
+
+    /// <summary>
+    /// 開いたまま言語やフォントが変わると、中の文字だけが測り直され、外側は前の文字の幅のまま残る。
+    /// 並び（FitRow）まで、幅を決め直させる
+    /// </summary>
+    private void OnTextChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != TextBlock.TextProperty && e.Property != TextBlock.FontFamilyProperty
+            && e.Property != TextBlock.FontSizeProperty && e.Property != TextBlock.FontWeightProperty) return;
+        InvalidateMeasure();
+        var row = this.FindAncestorOfType<FitRow>();
+        foreach (var outer in this.GetVisualAncestors().OfType<Control>())
+        {
+            outer.InvalidateMeasure();
+            if (row != null ? outer == row : outer is Panel) break;
+        }
+    }
 
     protected override Size MeasureOverride(Size availableSize)
     {

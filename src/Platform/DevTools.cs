@@ -261,28 +261,40 @@ internal static class DevTools
                 top.Width = double.Parse(wh[0]); top.Height = double.Parse(wh[1]);
                 int total = 0, cut = 0, small = 0;
                 double least = 1;
-                foreach (var lang in Loc.Languages.Select(l => l.code).Where((_, n) => v.Length < 3 || n % 2 == int.Parse(v[2]))) // 3つ目の数で、言語を半分ずつに分けられる
-                    foreach (var font in Ui.FontManager.Fonts.Select(f => f.key))
-                    foreach (var shown in new[] { "Preview", "Boxart", "Title", "Snap" }) // 選んだものは太字になる
+                // 一度に1つだけ替える。まとめて替えると、別の理由で並べ直されて、言語だけ・フォントだけを替えたときの崩れを見逃す
+                var langs = Loc.Languages.Select(l => l.code).Where((_, n) => v.Length < 3 || n % 2 == int.Parse(v[2])).ToList(); // 3つ目の数で、言語を半分ずつに分けられる
+                var fonts = Ui.FontManager.Fonts.Select(f => f.key).ToList();
+                var steps = new[] { "Preview", "Boxart", "Title", "Snap" }.SelectMany(shown => fonts.SelectMany(font => langs.Select(lang => (shown, font, lang)))) // 言語だけを替えていく
+                    .Concat(langs.SelectMany(lang => fonts.Select(font => (shown: "Preview", font, lang)))); // フォントだけを替えていく
+                {
+                    string? lastFont = null;
+                    foreach (var (shown, font, lang) in steps)
                     {
-                        Loc.Instance.Language = lang;
-                        Ui.FontManager.Apply(font);
                         vm.PreviewDisplay = shown;
+                        if (Loc.Instance.Language != lang) Loc.Instance.Language = lang;
+                        if (lastFont != font) Ui.FontManager.Apply(lastFont = font);
                         await Task.Delay(30);
                         top.UpdateLayout();
-                        foreach (var box in top.FindControl<Ui.FitRow>("TvDisplays")!.GetVisualDescendants().OfType<Ui.ShrinkToFit>())
+                        var row = top.FindControl<Ui.FitRow>("TvDisplays")!;
+                        foreach (var box in row.GetVisualDescendants().OfType<Ui.ShrinkToFit>())
                         {
                             var t = (TextBlock)box.Child!;
-                            double scale = (t.RenderTransform as Avalonia.Media.ScaleTransform)?.ScaleX ?? 1, need = t.TextLayout.WidthIncludingTrailingWhitespace * scale;
                             var button = box.FindAncestorOfType<RadioButton>()!;
-                            double room = button.Bounds.Width - button.Padding.Left - button.Padding.Right;
+                            double scale = (t.RenderTransform as Avalonia.Media.ScaleTransform)?.ScaleX ?? 1;
+                            // 画面の文字の幅は、切れたあとの値になることがあるので、同じ文字を別に作って、制限なしで測る
+                            var free = new TextBlock { Text = t.Text, FontFamily = t.FontFamily, FontSize = t.FontSize, FontWeight = t.FontWeight };
+                            free.Measure(Size.Infinity);
+                            double need = free.DesiredSize.Width * scale, room = Math.Min(box.Bounds.Width, t.Bounds.Width * scale);
+                            // 文字の真ん中が、ボタンの真ん中から、どれだけずれているか
+                            double off = box.TranslatePoint(new Point(need / 2, 0), button)!.Value.X - button.Bounds.Width / 2;
                             total++;
                             if (scale < 1) small++;
                             least = Math.Min(least, scale);
-                            if (need > room + 0.6) { cut++; AppLog.Write($"切れる {lang} {font} {shown} {t.Text} {need:0.0} > {room:0.0} 倍率={scale:0.00}"); }
+                            if (need > room + 0.6 || Math.Abs(off) > 2) { cut++; AppLog.Write($"切れる {lang} {font} {shown} {t.Text} {need:0.0} > {room:0.0} ずれ={off:0.0} 倍率={scale:0.00}"); }
                         }
                     }
-                AppLog.Write($"切り替え {arg}：{total}個 切れる={cut} 縮めた={small} 最小={least:0.00}");
+                }
+                AppLog.Write($"切り替え {arg}：{total}個 切れる・ずれる={cut} 縮めた={small} 最小={least:0.00}");
                 break;
             }
             case "dumplog": break;
