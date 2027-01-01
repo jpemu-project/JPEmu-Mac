@@ -345,4 +345,13 @@ public class DebugRoundTests
         Assert.Equal(new double[] { 150, 100, 50 }, Ui.FitRow.Split(300, [120, 80, 40]));
         Assert.Equal(new double[] { 180, 60, 60 }, Ui.FitRow.Split(300, [360, 120, 120]));
     }
+
+    [Theory]
+    [InlineData(0, 84, 150, 150)]     // まだ幅が分からない
+    [InlineData(700, 84, 150, 150)]   // 広ければ、いちばん長い言葉の幅
+    [InlineData(350, 84, 150, 104)]   // 題名に 92 残す
+    [InlineData(300, 84, 150, 88)]    // 88 より狭くはしない
+    [InlineData(300, 84, 88, 88)]
+    public void Status_column_narrows_to_leave_room_for_the_title(double list, double rating, double wanted, double width) =>
+        Assert.Equal(width, ViewModels.MainViewModel.StatusWidthFor(list, rating, wanted));
 }

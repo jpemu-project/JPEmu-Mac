@@ -252,6 +252,47 @@ internal static class DevTools
                     AppLog.Write($"行 幅={g.Bounds.Width:0} 求めた幅={g.DesiredSize.Width:0} 列={string.Join(",", g.ColumnDefinitions.Select(c => c.ActualWidth.ToString("0")))}");
                 break;
             }
+            case "titles":
+            {
+                // プレイの一覧で、ゲーム名に残る幅と、「状態」の縮み方を、言語×フォントで測る（titles=900x600:1:0）
+                var v = arg.Split(':');
+                var wh = v[0].Split('x');
+                vm.UiScale = double.Parse(v[1], System.Globalization.CultureInfo.InvariantCulture);
+                top.Width = double.Parse(wh[0]); top.Height = double.Parse(wh[1]);
+                double narrow = 9999, least = 1;
+                int rows = 0, trimmed = 0, over = 0;
+                string worst = "";
+                foreach (var font in Ui.FontManager.Fonts.Select(f => f.key))
+                {
+                    Ui.FontManager.Apply(font);
+                    foreach (var lang in Loc.Languages.Select(l => l.code).Where((_, n) => v.Length < 3 || n % 2 == int.Parse(v[2])))
+                    {
+                        Loc.Instance.Language = lang;
+                        await Task.Delay(60);
+                        top.UpdateLayout();
+                        foreach (var g in top.FindControl<ListBox>("GameList")!.GetVisualDescendants().OfType<ListBoxItem>().Select(i => i.GetVisualDescendants().OfType<Grid>().First(x => x.ColumnDefinitions.Count == 5)).Take(12))
+                        {
+                            rows++;
+                            double w = g.ColumnDefinitions[1].ActualWidth - 12; // 12 は、右のすき間
+                            if (w < narrow) { narrow = w; worst = lang + " " + font; }
+                            foreach (var box in g.GetVisualDescendants().OfType<Ui.ShrinkToFit>())
+                            {
+                                var t = (TextBlock)box.Child!;
+                                double scale = (t.RenderTransform as Avalonia.Media.ScaleTransform)?.ScaleX ?? 1;
+                                var free = new TextBlock { Text = t.Text, FontFamily = t.FontFamily, FontSize = t.FontSize, FontWeight = t.FontWeight };
+                                free.Measure(Size.Infinity);
+                                least = Math.Min(least, scale);
+                                if (free.DesiredSize.Width > t.Bounds.Width + 0.6) { trimmed++; AppLog.Write($"省略 {lang} {font} {t.Text} {free.DesiredSize.Width * scale:0.0} > {t.Bounds.Width * scale:0.0} 倍率={scale:0.00}"); }
+                                var badge = box.FindAncestorOfType<Ui.SkinBorder>()!;
+                                double left = box.TranslatePoint(default, badge)!.Value.X;
+                                if (left < 0 || left + t.Bounds.Width * scale > badge.Bounds.Width) { over++; AppLog.Write($"はみ出し {lang} {font} {t.Text}"); }
+                            }
+                        }
+                    }
+                }
+                AppLog.Write($"題名 {arg}：{rows}行 題名の最小の幅={narrow:0}（{worst}） 状態の最小の倍率={least:0.00} 省略={trimmed} はみ出し={over}");
+                break;
+            }
             case "segs":
             {
                 // TV の下の4つの切り替えの文字が枠に入っているかを、言語×フォントで測る（segs=1000x700:1、半分だけなら segs=1000x700:1:0）

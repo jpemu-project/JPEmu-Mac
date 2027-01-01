@@ -166,7 +166,13 @@ public partial class MainViewModel : ObservableObject
 
     public double RatingColumnWidth => ShowRatingColumn ? 84 : 0;
     /// <summary>「プレイ」の一覧の状態の列（隠しているときは 0。「リネーム」の表は StatusColumnWidth のまま）</summary>
-    public double ListStatusColumnWidth => ShowStatusColumn ? StatusColumnWidth : 0;
+    public double ListStatusColumnWidth => ShowStatusColumn ? StatusWidthFor(ListWidth, RatingColumnWidth, StatusColumnWidth) : 0;
+    /// <summary>
+    /// 状態の列の幅。一覧が狭くて題名に 92（文字の分は 80）残らないときは、88 まで狭める（入らない言葉は札の中で縮める）。
+    /// 70 は、行の余白と左端の印の分
+    /// </summary>
+    public static double StatusWidthFor(double list, double rating, double wanted) =>
+        list <= 0 ? wanted : Math.Min(wanted, Math.Max(88, Math.Floor(list - 70 - rating - 92)));
 
     partial void OnListWidthChanged(double value) => UpdateColumns();
 
