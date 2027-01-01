@@ -354,4 +354,12 @@ public class DebugRoundTests
     [InlineData(300, 84, 88, 88)]
     public void Status_column_narrows_to_leave_room_for_the_title(double list, double rating, double wanted, double width) =>
         Assert.Equal(width, ViewModels.MainViewModel.StatusWidthFor(list, rating, wanted));
+
+    [Theory]
+    [InlineData(330, 900, 300)]   // 広い窓：機種の欄の真ん中（20 + 300 / 2 = 18 + (330 - 26) / 2）
+    [InlineData(250, 470, 220)]
+    [InlineData(250, 440, 200)]   // 少しせまい：検索欄の 240 を残して左へ
+    [InlineData(250, 100, 181)]   // とてもせまい：ロゴの幅まで
+    public void Logo_is_centred_over_the_system_pane_and_moves_left_when_narrow(double column, double room, double expected) =>
+        Assert.Equal(expected, Views.MainWindow.LogoBoxWidth(column, 177, room));
 }

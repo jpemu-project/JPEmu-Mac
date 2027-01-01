@@ -158,6 +158,13 @@ public partial class MainWindow : AppWindow
     /// <summary>機種の欄の幅。窓が狭いときは 250 のまま、広い窓では機種名が入りやすいように 330 まで広げる（真ん中の一覧は 510 以上残す）</summary>
     public static double SystemColumnWidth(double body) => Math.Clamp(body - 456 - 534, 250, 330);
 
+    /// <summary>
+    /// ロゴを置く枠の幅。機種の欄の面は左に 18、右に 8 空けてあるので、ヘッダーの左の余白 20 から測って
+    /// 「欄の幅 - 30」にすると、その真ん中にロゴが来る。検索欄に 240 残せないときは、ロゴの幅まで左へ詰める
+    /// </summary>
+    public static double LogoBoxWidth(double systemColumn, double logo, double room) =>
+        Math.Round(Math.Max(logo + 4, Math.Min(systemColumn - 30, room - 240)));
+
     private void OnBodySizeChanged(object sender, SizeChangedEventArgs e)
     {
         UpdateBodyColumns();
@@ -166,12 +173,20 @@ public partial class MainWindow : AppWindow
     /// <summary>下の欄の飾りに、左右の文字の間の空いている所を伝える。機種の一覧の下が大きく空いていれば、粒の高さも決める</summary>
     private void OnFooterLayout(object? sender, EventArgs e)
     {
-        // 上の段を並べるのに要る幅：検索欄は 130 まで縮めてよいとして数える（40 は左右の余白）
-        double need = Math.Ceiling(HeaderGrid.Children.Where(c => c != SearchArea).Sum(c => c.DesiredSize.Width) + SearchArea.Margin.Left + SearchArea.Margin.Right + 130 + 40);
+        // ロゴと検索欄のほかに要る幅（40 は左右の余白）
+        double others = HeaderGrid.Children.Where(c => c != SearchArea && c != LogoBox).Sum(c => c.DesiredSize.Width)
+            + LogoBox.Margin.Right + SearchArea.Margin.Left + SearchArea.Margin.Right + 40;
+        // 上の段を並べるのに要る幅：ロゴは詰めた幅、検索欄は 130 まで縮めてよいとして数える
+        double need = Math.Ceiling(others + Logo.DesiredSize.Width + 4 + 130);
         if (need != headerNeed)
         {
             headerNeed = need;
             Dispatcher.UIThread.Post(UpdateScale);
+        }
+        if (RootArea.Bounds.Width >= 1)
+        {
+            double logo = LogoBoxWidth(Columns.ColumnDefinitions[0].Width.Value, Logo.DesiredSize.Width, RootArea.Bounds.Width / rootScale.ScaleX - others);
+            if (LogoBox.Width != logo) LogoBox.Width = logo;
         }
 
         double left = 0, right = 0;

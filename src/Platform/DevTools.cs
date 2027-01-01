@@ -321,6 +321,34 @@ internal static class DevTools
                 }
                 break;
             }
+            case "logo":
+            {
+                // ロゴが機種の欄の真ん中にあるか、上の段が窓に収まっているかを、窓の幅×言語で測る（logo=幅,幅,…:倍率）
+                var v = arg.Split(':');
+                vm.UiScale = double.Parse(v[1], System.Globalization.CultureInfo.InvariantCulture);
+                foreach (var width in v[0].Split(',').Select(double.Parse))
+                {
+                    top.Width = width; top.Height = 768;
+                    var results = new List<string>();
+                    foreach (var lang in Loc.Languages.Select(l => l.code))
+                    {
+                        Loc.Instance.Language = lang;
+                        await Task.Delay(120);
+                        top.UpdateLayout();
+                        double X(Control c, double x) => c.TranslatePoint(new Point(x, 0), top)!.Value.X;
+                        var logo = top.FindControl<Grid>("Logo")!;
+                        var header = top.FindControl<Grid>("HeaderGrid")!;
+                        var card = top.FindControl<Grid>("Columns")!.Children.OfType<ContentControl>().First();
+                        var last = header.Children.OfType<Button>().Last();
+                        var search = top.FindControl<TextBox>("SearchBox")!;
+                        double off = X(logo, logo.Bounds.Width / 2) - X(card, card.Bounds.Width / 2);
+                        double plate = X(logo, -14), gap = X(header.Children[1], 0) - X(logo, logo.Bounds.Width + 14);
+                        results.Add($"{lang}:ずれ{off:0.0} 検索{search.Bounds.Width:0}" + (X(last, last.Bounds.Width) > top.Bounds.Width || plate < 0 || gap < 0 ? "【はみ出し・重なり】" : ""));
+                    }
+                    AppLog.Write($"ロゴ {width:0}x{v[1]}：" + string.Join(" / ", results));
+                }
+                break;
+            }
             case "segs":
             {
                 // TV の下の4つの切り替えの文字が枠に入っているかを、言語×フォントで測る（segs=1000x700:1、半分だけなら segs=1000x700:1:0）
