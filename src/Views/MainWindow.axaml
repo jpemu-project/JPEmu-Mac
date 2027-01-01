@@ -509,9 +509,9 @@
                                         <ColumnDefinition Width="{Binding RStatus, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="60" />
                                         <ColumnDefinition Width="{Binding RCurrent, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="80" />
                                         <ColumnDefinition Width="{Binding RTarget, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="80" />
-                                        <ColumnDefinition Width="{Binding RCrc, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="40" />
-                                        <ColumnDefinition Width="{Binding RSize, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="40" />
-                                        <ColumnDefinition Width="{Binding RFormat, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="36" />
+                                        <ColumnDefinition Width="{Binding RCrc, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="{Binding RCrcMin, Source={x:Static ui:ListColumns.Instance}}" />
+                                        <ColumnDefinition Width="{Binding RSize, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="{Binding RSizeMin, Source={x:Static ui:ListColumns.Instance}}" />
+                                        <ColumnDefinition Width="{Binding RFormat, Source={x:Static ui:ListColumns.Instance}, Mode=TwoWay}" MinWidth="{Binding RFormatMin, Source={x:Static ui:ListColumns.Instance}}" />
                                     </Grid.ColumnDefinitions>
                                     <!-- リネーム候補（名前違い）をまとめて選ぶ。表示中の候補の状態に合わせて、チェック・一部・なしを表示する -->
                                     <CheckBox IsChecked="{Binding AllChecked, Mode=TwoWay}" IsEnabled="{Binding HasRenameCandidates}" HorizontalAlignment="Center"
@@ -534,22 +534,22 @@
                                             <TextBlock Text="{Binding [ColTarget], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
                                         </DockPanel>
                                     </Border>
-                                    <GridSplitter Grid.Column="3" Classes="col" />
-                                    <Border Grid.Column="4" Background="Transparent" Padding="4,2" Tag="Crc" Cursor="Hand" PointerReleased="OnColumnHeader">
+                                    <GridSplitter Grid.Column="3" Classes="col" IsVisible="{Binding ShowRCrc, Source={x:Static ui:ListColumns.Instance}}" />
+                                    <Border Grid.Column="4" IsVisible="{Binding ShowRCrc, Source={x:Static ui:ListColumns.Instance}}" Background="Transparent" Padding="4,2" Tag="Crc" Cursor="Hand" PointerReleased="OnColumnHeader">
                                         <DockPanel>
                                             <TextBlock x:Name="MarkCrc" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding [ColCrc], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
                                         </DockPanel>
                                     </Border>
-                                    <GridSplitter Grid.Column="4" Classes="col" />
-                                    <Border Grid.Column="5" Background="Transparent" Padding="4,2" Tag="Size" Cursor="Hand" PointerReleased="OnColumnHeader">
+                                    <GridSplitter Grid.Column="4" Classes="col" IsVisible="{Binding ShowRCrc, Source={x:Static ui:ListColumns.Instance}}" />
+                                    <Border Grid.Column="5" IsVisible="{Binding ShowRSize, Source={x:Static ui:ListColumns.Instance}}" Background="Transparent" Padding="4,2" Tag="Size" Cursor="Hand" PointerReleased="OnColumnHeader">
                                         <DockPanel>
                                             <TextBlock x:Name="MarkSize" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding [ColSize], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
                                         </DockPanel>
                                     </Border>
-                                    <GridSplitter Grid.Column="5" Classes="col" />
-                                    <Border Grid.Column="6" Background="Transparent" Padding="4,2" Tag="Format" Cursor="Hand" PointerReleased="OnColumnHeader">
+                                    <GridSplitter Grid.Column="5" Classes="col" IsVisible="{Binding ShowRFormat, Source={x:Static ui:ListColumns.Instance}}" />
+                                    <Border Grid.Column="6" IsVisible="{Binding ShowRFormat, Source={x:Static ui:ListColumns.Instance}}" Background="Transparent" Padding="4,2" Tag="Format" Cursor="Hand" PointerReleased="OnColumnHeader">
                                         <DockPanel>
                                             <TextBlock x:Name="MarkFormat" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding [ColFormat], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
@@ -587,9 +587,9 @@
                                                 <ColumnDefinition Width="{Binding RStatus, Source={x:Static ui:ListColumns.Instance}}" MinWidth="60" />
                                                 <ColumnDefinition Width="{Binding RCurrent, Source={x:Static ui:ListColumns.Instance}}" MinWidth="80" />
                                                 <ColumnDefinition Width="{Binding RTarget, Source={x:Static ui:ListColumns.Instance}}" MinWidth="80" />
-                                                <ColumnDefinition Width="{Binding RCrc, Source={x:Static ui:ListColumns.Instance}}" MinWidth="40" />
-                                                <ColumnDefinition Width="{Binding RSize, Source={x:Static ui:ListColumns.Instance}}" MinWidth="40" />
-                                                <ColumnDefinition Width="{Binding RFormat, Source={x:Static ui:ListColumns.Instance}}" MinWidth="36" />
+                                                <ColumnDefinition Width="{Binding RCrc, Source={x:Static ui:ListColumns.Instance}}" MinWidth="{Binding RCrcMin, Source={x:Static ui:ListColumns.Instance}}" />
+                                                <ColumnDefinition Width="{Binding RSize, Source={x:Static ui:ListColumns.Instance}}" MinWidth="{Binding RSizeMin, Source={x:Static ui:ListColumns.Instance}}" />
+                                                <ColumnDefinition Width="{Binding RFormat, Source={x:Static ui:ListColumns.Instance}}" MinWidth="{Binding RFormatMin, Source={x:Static ui:ListColumns.Instance}}" />
                                             </Grid.ColumnDefinitions>
                                             <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanRename}" HorizontalAlignment="Center" />
                                             <ui:SkinBorder Grid.Column="1" Theme="{StaticResource StatusBadge}" Classes="badge" ui:StateClass.Key="{Binding StatusKey}">

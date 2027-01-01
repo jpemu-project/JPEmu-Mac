@@ -279,4 +279,62 @@ public class DebugRoundTests
         }
         if (width == 2560) Assert.Equal((330, 456), Views.MainWindow.ColumnWidths(body, 456));
     }
+
+    [Theory]
+    [InlineData(1900, 330, 456)]
+    [InlineData(1280, 290, 456)]   // 今までの既定の幅では変わらない
+    [InlineData(1080, 250, 390)]
+    [InlineData(960, 200, 320)]
+    [InlineData(880, 200, 320)]
+    public void Column_widths_are_the_same_as_on_Windows(double body, double system, double detail) =>
+        Assert.Equal((system, detail), Views.MainWindow.ColumnWidths(body, 456));
+
+    [Fact]
+    public void Narrow_rename_table_hides_columns_and_brings_them_back()
+    {
+        var c = new Ui.ListColumns { RCrc = new(120) };
+        c.RenameExtras = Ui.ListColumns.ExtrasFor(300);
+        Assert.Equal((false, true, false), (c.ShowRCrc, c.ShowRSize, c.ShowRFormat));
+        Assert.Equal((0, 0), (c.RCrc.Value, c.RCrcMin));
+        c.RCrc = new(0);   // 隠れている間に画面から戻ってくる 0 は、覚えない
+        c.RenameExtras = Ui.ListColumns.ExtrasFor(500);
+        Assert.Equal(120, c.RCrc.Value);
+    }
+
+    [Theory]
+    [InlineData("B.nes")]
+    [InlineData("C.nes")]
+    [InlineData("B.srm")]
+    [InlineData("C.srm")]
+    public void Three_way_loop_is_all_fixed_or_all_left_as_it_was_even_if_a_save_is_locked(string locked)
+    {
+        using var t = new TempDir();
+        byte[] a = Roms.Data(1), b = Roms.Data(2), c = Roms.Data(3);
+        var before = new Dictionary<string, byte[]> { ["A.nes"] = b, ["B.nes"] = c, ["C.nes"] = a, ["A.srm"] = new byte[] { 2 }, ["B.srm"] = new byte[] { 3 }, ["C.srm"] = new byte[] { 1 } };
+        foreach (var (n, d) in before) t.File(n, d);
+        var sys = Roms.Sys(t.Path);
+        var app = new AppSettings();
+        app.Play.SaveNextToRom = true;
+        var dat = new List<DatEntry> { Roms.Dat("A", a), Roms.Dat("B", b), Roms.Dat("C", c) };
+        var items = Roms.ScanAndMatch(sys, dat);
+
+        using (File.Open(Path.Combine(t.Path, locked), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var r = Renamer.Execute(items, sys, false, new SaveCarrier(app, sys));
+            Assert.NotEmpty(r.Errors);
+            Assert.Equal(3, r.Skipped);
+            Assert.Empty(r.Run.Records);
+        }
+        Assert.Equal(before.Keys.Order(), Directory.GetFiles(t.Path).Select(f => Path.GetFileName(f)).Order());
+        foreach (var (n, d) in before) Assert.Equal(d, File.ReadAllBytes(Path.Combine(t.Path, n)));
+
+        var ok = Renamer.Execute(Roms.ScanAndMatch(sys, dat), sys, false, new SaveCarrier(app, sys));
+        Assert.Empty(ok.Errors);
+        Assert.Equal(3, ok.Run.FileCount);
+        foreach (var (n, d, s) in new[] { ("A", a, 1), ("B", b, 2), ("C", c, 3) })
+        {
+            Assert.Equal(d, File.ReadAllBytes(Path.Combine(t.Path, n + ".nes")));
+            Assert.Equal(new[] { (byte)s }, File.ReadAllBytes(Path.Combine(t.Path, n + ".srm")));
+        }
+    }
 }

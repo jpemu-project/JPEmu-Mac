@@ -98,9 +98,34 @@ public sealed class ListColumns : INotifyPropertyChanged
     public GridLength RStatus { get => Get(nameof(RStatus)); set => Set(nameof(RStatus), value); }
     public GridLength RCurrent { get => Get(nameof(RCurrent)); set => Set(nameof(RCurrent), value); }
     public GridLength RTarget { get => Get(nameof(RTarget)); set => Set(nameof(RTarget), value); }
-    public GridLength RCrc { get => Get(nameof(RCrc)); set => Set(nameof(RCrc), value); }
-    public GridLength RSize { get => Get(nameof(RSize)); set => Set(nameof(RSize), value); }
-    public GridLength RFormat { get => Get(nameof(RFormat)); set => Set(nameof(RFormat), value); }
+    public GridLength RCrc { get => ShowRCrc ? Get(nameof(RCrc)) : new(0); set { if (ShowRCrc) Set(nameof(RCrc), value); } }
+    public GridLength RSize { get => ShowRSize ? Get(nameof(RSize)) : new(0); set { if (ShowRSize) Set(nameof(RSize), value); } }
+    public GridLength RFormat { get => ShowRFormat ? Get(nameof(RFormat)) : new(0); set { if (ShowRFormat) Set(nameof(RFormat), value); } }
+
+    private int renameExtras = 3;
+    /// <summary>
+    /// リネームの表に出す、大事でない列の数。表が狭いときは、ファイル名が読めるように、CRC・形式・サイズの順に隠す
+    /// （CRC は「プレイ」の右の欄でも見られる）
+    /// </summary>
+    public int RenameExtras
+    {
+        get => renameExtras;
+        set
+        {
+            if (renameExtras == value) return;
+            renameExtras = value;
+            foreach (var k in new[] { nameof(ShowRCrc), nameof(ShowRSize), nameof(ShowRFormat), nameof(RCrcMin), nameof(RSizeMin), nameof(RFormatMin), nameof(RCrc), nameof(RSize), nameof(RFormat) })
+                Raise(k);
+        }
+    }
+    /// <summary>「状態」より右に使える幅から、出せる列の数を決める（ファイル名の2列に 200 は残す）</summary>
+    public static int ExtrasFor(double room) => room >= 90 + 80 + 64 + 200 ? 3 : room >= 80 + 64 + 200 ? 2 : room >= 80 + 200 ? 1 : 0;
+    public bool ShowRCrc => renameExtras >= 3;
+    public bool ShowRFormat => renameExtras >= 2;
+    public bool ShowRSize => renameExtras >= 1;
+    public double RCrcMin => ShowRCrc ? 40 : 0;
+    public double RSizeMin => ShowRSize ? 40 : 0;
+    public double RFormatMin => ShowRFormat ? 36 : 0;
 }
 
 /// <summary>ShadowScroll の広げ方：スクロールバーが出ているときは、下へは広げない</summary>

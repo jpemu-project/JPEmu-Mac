@@ -108,7 +108,11 @@ public partial class MainWindow : AppWindow
     /// <summary>いちばん上の段（ロゴ・ボタン・検索欄）を並べるのに要る幅。言語とフォントで変わる</summary>
     private double headerNeed;
 
-    private void OnRootSizeChanged(object sender, SizeChangedEventArgs e) => UpdateScale();
+    private void OnRootSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateScale();
+        UpdateBodyColumns();
+    }
 
     private void UpdateScale()
     {
@@ -118,16 +122,17 @@ public partial class MainWindow : AppWindow
         rootScale.ScaleX = rootScale.ScaleY = scale;
         Zoomer.LayoutTransform = rootScale;
         SkinBorder.SetZoom(Zoomer, scale);
+        UpdateBodyColumns();
     }
 
     /// <summary>
-    /// 本体の左（機種）と右（詳細）の列の幅。真ん中の一覧に 360 残すように、狭いときは右の欄、次に機種の欄を縮める
+    /// 本体の左（機種）と右（詳細）の列の幅。真ん中の一覧に 440 残すように、狭いときは右の欄（320 まで）、次に機種の欄（200 まで）を縮める
     /// </summary>
     public static (double system, double detail) ColumnWidths(double body, double wantedDetail)
     {
         double system = SystemColumnWidth(body);
-        double detail = Math.Clamp(body - system - 360, Math.Min(320, wantedDetail), wantedDetail);
-        return (Math.Clamp(body - 360 - detail, 200, system), detail);
+        double detail = Math.Clamp(body - system - 440, Math.Min(320, wantedDetail), wantedDetail);
+        return (Math.Clamp(body - 440 - detail, 200, system), detail);
     }
 
     /// <summary>
@@ -138,13 +143,16 @@ public partial class MainWindow : AppWindow
 
     private void UpdateBodyColumns()
     {
-        var body = Columns.Bounds;
-        if (body.Width < 1) return;
+        // 本体の幅は窓から求める（Columns の幅は、入りきらないとき、中身に押し広げられた値になることがある）
+        if (RootArea.Bounds.Width < 1 || Columns.Bounds.Height < 1) return;
+        double body = RootArea.Bounds.Width / rootScale.ScaleX;
         // プレイ画面ではテレビ風のプレビューを大きく見せるため広く、リネーム画面では一覧のファイル名が読めるよう狭くする
-        var (system, detail) = ColumnWidths(body.Width, vm.IsManageMode ? 360 : 456);
+        var (system, detail) = ColumnWidths(body, vm.IsManageMode ? 360 : 456);
         Columns.ColumnDefinitions[0].Width = new GridLength(system);
         Columns.ColumnDefinitions[2].Width = new GridLength(detail);
-        TvBox.Height = TvHeight(detail, body.Height);
+        TvBox.Height = TvHeight(detail, Columns.Bounds.Height);
+        // 100 は、表のまわりの余白と、チェックの列
+        ListColumns.Instance.RenameExtras = ListColumns.ExtrasFor(body - system - detail - 100 - ListColumns.Instance.RStatus.Value);
     }
 
     /// <summary>機種の欄の幅。窓が狭いときは 250 のまま、広い窓では機種名が入りやすいように 330 まで広げる（真ん中の一覧は 510 以上残す）</summary>
