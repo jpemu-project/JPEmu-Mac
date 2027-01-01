@@ -38,7 +38,7 @@ public partial class App : Application
         {
             DefaultFamilyName = OperatingSystem.IsMacOS() ? "Helvetica Neue" : "Segoe UI",
             // 字体に無い字は、日本語の字体から先に探す（ゲームの題名が中国語の字の形にならないように）
-            FontFallbacks = new[] { new FontFallback { FontFamily = new FontFamily(OperatingSystem.IsMacOS() ? "Hiragino Sans" : "Yu Gothic UI") } }
+            FontFallbacks = new[] { Ui.FontManager.LatinFallback, new FontFallback { FontFamily = new FontFamily(OperatingSystem.IsMacOS() ? "Hiragino Sans" : "Yu Gothic UI") } }
         });
     }
 

@@ -251,10 +251,15 @@ public class CrownTests
     {
         foreach (var (key, family, _) in Ui.FontManager.Fonts.Skip(1))
         {
-            var file = Directory.GetFiles(FontsFolder(), "*.ttf").Select(f => SkiaSharp.SKTypeface.FromFile(f)).FirstOrDefault(f => f.FamilyName == family);
-            Assert.True(file != null, key);
-            Assert.True(file!.ContainsGlyphs("あ漢ア亜A1"), key);
+            // フォントごとにフォルダを分ける。ほかのフォントが混ざると、無い字がそれで補われてしまう（ベトナム語がロゴの筆記体になった）
+            var files = Directory.GetFiles(Path.Combine(FontsFolder(), key), "*.ttf").Select(f => SkiaSharp.SKTypeface.FromFile(f)).ToList();
+            Assert.True(files.Count > 0 && files.All(f => f.FamilyName == family), key);
+            Assert.True(files.All(f => f.ContainsGlyphs("あ漢ア亜A1")), key);
         }
+        Assert.Empty(Directory.GetFiles(FontsFolder(), "*.ttf"));
+        // ほかのフォントに無い字を補うので、ヨーロッパの言語とベトナム語の字がそろっていること
+        foreach (var file in Directory.GetFiles(Path.Combine(FontsFolder(), "MPlusRounded"), "*.ttf"))
+            Assert.True(SkiaSharp.SKTypeface.FromFile(file).ContainsGlyphs("łąńćęśżźŻŁşğŞİđĐơưăũĩẽớềộấổ"), file);
         Assert.Equal(Ui.FontManager.Get("").ToString(), Ui.FontManager.Get("知らないキー").ToString());
         return Task.CompletedTask;
     });
@@ -280,7 +285,9 @@ public class CrownTests
         {
             var queue = new Queue();
             SynchronizationContext.SetSynchronizationContext(queue);
-            var task = body();
+            Task task;
+            try { task = body(); }
+            catch (Exception ex) { task = Task.FromException(ex); } // ここで投げると、テスト全体が途中で止まり、残りが動かない
             task.ContinueWith(_ => queue.Finish(), TaskScheduler.Default);
             queue.Run();
             error = task.Exception?.InnerException;

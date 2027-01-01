@@ -293,6 +293,34 @@ internal static class DevTools
                 AppLog.Write($"題名 {arg}：{rows}行 題名の最小の幅={narrow:0}（{worst}） 状態の最小の倍率={least:0.00} 省略={trimmed} はみ出し={over}");
                 break;
             }
+            case "glyphs":
+            {
+                // 画面の文言とヘルプの字が、どのフォントで出るかを、言語×フォントで数える（glyphs=ソースの Lang フォルダ）
+                var tables = (Dictionary<string, Dictionary<string, string>>)typeof(Loc).GetProperty("Tables", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+                foreach (var lang in Loc.Languages.Select(l => l.code))
+                {
+                    Loc.Instance.Language = lang;
+                    var help = Path.Combine(arg, $"Help.{lang}.cs");
+                    var chars = string.Concat(tables[lang].Values) + (File.Exists(help) ? string.Concat(File.ReadAllLines(help).Where(l => !l.TrimStart().StartsWith("//"))) : "");
+                    var each = chars.EnumerateRunes().Where(r => !System.Text.Rune.IsWhiteSpace(r) && !System.Text.Rune.IsControl(r)).Distinct().ToList();
+                    foreach (var (key, family, _) in Ui.FontManager.Fonts)
+                        foreach (var weight in new[] { Avalonia.Media.FontWeight.Normal, Avalonia.Media.FontWeight.Bold })
+                        {
+                            var face = new Avalonia.Media.Typeface(Ui.FontManager.Get(key), weight: weight);
+                            var used = new Dictionary<string, string>();
+                            foreach (var r in each)
+                                foreach (var run in new Avalonia.Media.TextFormatting.TextLayout(r.ToString(), face, 14, null).TextLines.SelectMany(l => l.TextRuns).OfType<Avalonia.Media.TextFormatting.ShapedTextRun>())
+                                {
+                                    var drawn = run.GlyphRun.GlyphTypeface.FamilyName;
+                                    if (run.GlyphRun.GlyphInfos.Any(g => g.GlyphIndex == 0)) drawn = "なし";
+                                    used[drawn] = used.GetValueOrDefault(drawn, "") + r;
+                                }
+                            AppLog.Write($"字体 {lang} [{key}] {weight}：" + string.Join(" / ", used.OrderByDescending(u => u.Value.Length).Select(u => $"{u.Key}={u.Value.EnumerateRunes().Count()}" + (u.Key != family ? "「" + string.Concat(u.Value.EnumerateRunes().Take(14)) + "」" : ""))));
+                        }
+                    await Task.Delay(1);
+                }
+                break;
+            }
             case "segs":
             {
                 // TV の下の4つの切り替えの文字が枠に入っているかを、言語×フォントで測る（segs=1000x700:1、半分だけなら segs=1000x700:1:0）

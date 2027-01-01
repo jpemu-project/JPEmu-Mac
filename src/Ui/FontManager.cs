@@ -22,7 +22,18 @@ public static class FontManager
     };
 
     private const string Rounded = "Rounded Mplus 1c";
-    private const string Folder = "avares://JPEmuMac/Assets/Fonts#";
+    /// <summary>
+    /// アプリに入れたフォントの場所。フォントごとにフォルダ（名前はキーと同じ）を分ける。
+    /// 同じフォルダに置くと、無い字が、指定した順ではなく、そのフォルダのほかのフォント（ロゴの筆記体など）で補われる
+    /// </summary>
+    private static string Embedded(string key) => $"avares://JPEmuMac/Assets/Fonts/{key}#{Fonts.First(f => f.key == key).family}";
+    /// <summary>
+    /// ヨーロッパの言語とベトナム語の字（ł ş đ ơ ề など）が無いフォントでは、いつも M PLUS Rounded で補う。
+    /// 指定しないと、パソコンの日本語の字体が先に選ばれ、1つの単語の中で字体が混ざる
+    /// </summary>
+    public static FontFallback LatinFallback =>
+        new() { FontFamily = new FontFamily(Embedded("MPlusRounded")), UnicodeRange = UnicodeRange.Parse("U+00C0-024F, U+1E00-1EFF") };
+
     private const string Japanese = "Hiragino Sans, Yu Gothic UI, Meiryo UI";
     private const string Latin = "Helvetica Neue, Segoe UI";
     private static string current = "";
@@ -54,7 +65,7 @@ public static class FontManager
     {
         var name = Fonts.FirstOrDefault(f => f.key == key).family;
         var standard = Standard(Loc.Instance.Language);
-        return new FontFamily(string.IsNullOrEmpty(name) ? standard : Folder + name + (name == Rounded ? "" : ", " + Folder + Rounded) + ", " + standard);
+        return new FontFamily(string.IsNullOrEmpty(name) ? standard : Embedded(key!) + (name == Rounded ? "" : ", " + Embedded("MPlusRounded")) + ", " + standard);
     }
 
     public static void Apply(string? key)

@@ -204,12 +204,12 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- 公式サイトの見出しと同じ筆記体（Assets/Fonts に同梱、OFL）。
+                    <!-- 公式サイトの見出しと同じ筆記体（Assets/Fonts/Logo に同梱、OFL）。
                          ロゴと同じく、タイトルの真ん中の下に赤・黒・赤の丸を置く（黒は文字色にしてダーク系テーマでも見えるようにする） -->
                     <Grid Margin="4,0,20,0" VerticalAlignment="Center">
                         <!-- ロゴの札（場所を取らない） -->
                         <ui:SkinBorder Skin="{DynamicResource SkinLogo}" Margin="-14,-5,-14,-8" IsHitTestVisible="False" />
-                        <TextBlock Text="JPEmu Renamer" FontFamily="avares://JPEmuMac/Assets/Fonts#Great Vibes" FontSize="26" Foreground="{DynamicResource LogoBrush}" />
+                        <TextBlock Text="JPEmu Renamer" FontFamily="avares://JPEmuMac/Assets/Fonts/Logo#Great Vibes" FontSize="26" Foreground="{DynamicResource LogoBrush}" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-3">
                             <Ellipse Width="5" Height="5" Fill="#E5484D" />
                             <Ellipse Width="5" Height="5" Fill="{DynamicResource LogoDotBrush}" Margin="3,0" />
@@ -689,7 +689,7 @@
                                         </StackPanel>
                                         <!-- ヘッダーのタイトルと同じ筆記体（Great Vibes） -->
                                         <ui:SkinBorder Skin="{DynamicResource SkinTvLogo}" Width="88" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
-                                        <TextBlock Text="JPEmu" FontFamily="avares://JPEmuMac/Assets/Fonts#Great Vibes" FontSize="15" Foreground="{DynamicResource TvLogoBrush}"
+                                        <TextBlock Text="JPEmu" FontFamily="avares://JPEmuMac/Assets/Fonts/Logo#Great Vibes" FontSize="15" Foreground="{DynamicResource TvLogoBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,1,0,0" />
                                         <Button x:Name="PreviewSaveButton" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
                                                 Padding="6,0" MinHeight="0" Height="17" MaxWidth="96" FontSize="10" IsVisible="False"
