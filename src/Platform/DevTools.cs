@@ -244,6 +244,39 @@ internal static class DevTools
                 await Task.Delay(500);
                 break;
             }
+            case "segs":
+            {
+                // TV の下の4つの切り替えの文字が枠に入っているかを、言語×フォントで測る（segs=1000x700:1）
+                var v = arg.Split(':');
+                var wh = v[0].Split('x');
+                vm.UiScale = double.Parse(v[1], System.Globalization.CultureInfo.InvariantCulture);
+                top.Width = double.Parse(wh[0]); top.Height = double.Parse(wh[1]);
+                int total = 0, cut = 0, small = 0;
+                double least = 1;
+                foreach (var lang in Loc.Languages.Select(l => l.code))
+                    foreach (var font in Ui.FontManager.Fonts.Select(f => f.key))
+                    foreach (var shown in new[] { "Preview", "Boxart", "Title", "Snap" }) // 選んだものは太字になる
+                    {
+                        Loc.Instance.Language = lang;
+                        Ui.FontManager.Apply(font);
+                        vm.PreviewDisplay = shown;
+                        await Task.Delay(30);
+                        top.UpdateLayout();
+                        foreach (var box in top.FindControl<Avalonia.Controls.Primitives.UniformGrid>("TvDisplays")!.GetVisualDescendants().OfType<Ui.ShrinkToFit>())
+                        {
+                            var t = (TextBlock)box.Child!;
+                            double scale = (t.RenderTransform as Avalonia.Media.ScaleTransform)?.ScaleX ?? 1, need = t.TextLayout.WidthIncludingTrailingWhitespace * scale;
+                            var button = box.FindAncestorOfType<RadioButton>()!;
+                            double room = button.Bounds.Width - button.Padding.Left - button.Padding.Right;
+                            total++;
+                            if (scale < 1) small++;
+                            least = Math.Min(least, scale);
+                            if (need > room + 0.6) { cut++; AppLog.Write($"切れる {lang} {font} {shown} {t.Text} {need:0.0} > {room:0.0} 倍率={scale:0.00}"); }
+                        }
+                    }
+                AppLog.Write($"切り替え {arg}：{total}個 切れる={cut} 縮めた={small} 最小={least:0.00}");
+                break;
+            }
             case "dumplog": break;
             default: throw new ArgumentException(name);
         }
