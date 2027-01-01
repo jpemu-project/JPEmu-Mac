@@ -518,41 +518,41 @@
                                               ToolTip.Tip="{Binding [SelectAllTip], Source={x:Static s:Loc.Instance}}" />
                                     <Border Grid.Column="1" Background="Transparent" Padding="4,2">
                                         <DockPanel>
-                                            <TextBlock Text="{Binding [ColStatus], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                            <ui:ShrinkToFit MinScale="0.55"><TextBlock Text="{Binding [ColStatus], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" /></ui:ShrinkToFit>
                                         </DockPanel>
                                     </Border>
                                     <GridSplitter Grid.Column="1" Classes="col" />
                                     <Border Grid.Column="2" Background="Transparent" Padding="4,2" Tag="Current" Cursor="Hand" PointerReleased="OnColumnHeader">
                                         <DockPanel>
                                             <TextBlock x:Name="MarkCurrent" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding [ColCurrent], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                            <ui:ShrinkToFit MinScale="0.55"><TextBlock Text="{Binding [ColCurrent], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" /></ui:ShrinkToFit>
                                         </DockPanel>
                                     </Border>
                                     <GridSplitter Grid.Column="2" Classes="col" />
                                     <Border Grid.Column="3" Background="Transparent" Padding="4,2">
                                         <DockPanel>
-                                            <TextBlock Text="{Binding [ColTarget], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                            <ui:ShrinkToFit MinScale="0.55"><TextBlock Text="{Binding [ColTarget], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" /></ui:ShrinkToFit>
                                         </DockPanel>
                                     </Border>
                                     <GridSplitter Grid.Column="3" Classes="col" IsVisible="{Binding ShowRCrc, Source={x:Static ui:ListColumns.Instance}}" />
                                     <Border Grid.Column="4" IsVisible="{Binding ShowRCrc, Source={x:Static ui:ListColumns.Instance}}" Background="Transparent" Padding="4,2" Tag="Crc" Cursor="Hand" PointerReleased="OnColumnHeader">
                                         <DockPanel>
                                             <TextBlock x:Name="MarkCrc" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding [ColCrc], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                            <ui:ShrinkToFit MinScale="0.55"><TextBlock Text="{Binding [ColCrc], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" /></ui:ShrinkToFit>
                                         </DockPanel>
                                     </Border>
                                     <GridSplitter Grid.Column="4" Classes="col" IsVisible="{Binding ShowRCrc, Source={x:Static ui:ListColumns.Instance}}" />
                                     <Border Grid.Column="5" IsVisible="{Binding ShowRSize, Source={x:Static ui:ListColumns.Instance}}" Background="Transparent" Padding="4,2" Tag="Size" Cursor="Hand" PointerReleased="OnColumnHeader">
                                         <DockPanel>
                                             <TextBlock x:Name="MarkSize" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding [ColSize], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                            <ui:ShrinkToFit MinScale="0.55"><TextBlock Text="{Binding [ColSize], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" /></ui:ShrinkToFit>
                                         </DockPanel>
                                     </Border>
                                     <GridSplitter Grid.Column="5" Classes="col" IsVisible="{Binding ShowRFormat, Source={x:Static ui:ListColumns.Instance}}" />
                                     <Border Grid.Column="6" IsVisible="{Binding ShowRFormat, Source={x:Static ui:ListColumns.Instance}}" Background="Transparent" Padding="4,2" Tag="Format" Cursor="Hand" PointerReleased="OnColumnHeader">
                                         <DockPanel>
                                             <TextBlock x:Name="MarkFormat" DockPanel.Dock="Right" FontSize="9" VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding [ColFormat], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" />
+                                            <ui:ShrinkToFit MinScale="0.55"><TextBlock Text="{Binding [ColFormat], Source={x:Static s:Loc.Instance}}" TextTrimming="CharacterEllipsis" /></ui:ShrinkToFit>
                                         </DockPanel>
                                     </Border>
                                 </Grid>
@@ -600,9 +600,9 @@
                                                 <Image DockPanel.Dock="Left" Source="{Binding FlagImage}" IsVisible="{Binding FlagImage, Converter={x:Static ObjectConverters.IsNotNull}}" Height="11" Margin="0,0,6,0" VerticalAlignment="Center" />
                                                 <TextBlock Text="{Binding TargetText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                             </DockPanel>
-                                            <TextBlock Grid.Column="4" Text="{Binding CrcText}" FontFamily="{DynamicResource MonoFont}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="5" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="6" Text="{Binding FormatText}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="4" Text="{Binding CrcText}" IsVisible="{Binding ShowRCrc, Source={x:Static ui:ListColumns.Instance}}" FontFamily="{DynamicResource MonoFont}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="5" Text="{Binding SizeText}" IsVisible="{Binding ShowRSize, Source={x:Static ui:ListColumns.Instance}}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="6" Text="{Binding FormatText}" IsVisible="{Binding ShowRFormat, Source={x:Static ui:ListColumns.Instance}}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
@@ -698,33 +698,33 @@
                         </ContentControl>
                         <!-- TV に出すものの切り替え：プレビュー・パッケージ・タイトル画面・ゲーム画面（選んだものは覚えておく） -->
                         <ui:SkinBorder DockPanel.Dock="Top" Theme="{StaticResource SegGroup}" Margin="0,12,0,0">
-                            <!-- 右の欄が狭いときや、長い言葉・幅の広いフォントでは、入る大きさまで文字を縮める -->
-                            <UniformGrid x:Name="TvDisplays" Rows="1">
+                            <!-- 右の欄が狭いときや、長い言葉・幅の広いフォントでは、文字の長さで幅を分け、足りなければ文字を縮める -->
+                            <ui:FitRow x:Name="TvDisplays">
                                 <RadioButton GroupName="TvDisplay" Theme="{StaticResource SegButton}" Padding="4,5"
                                              IsChecked="{Binding PreviewDisplay, Converter={StaticResource Equals}, ConverterParameter=Preview}">
-                                    <ui:ShrinkToFit MinScale="0.55">
+                                    <ui:ShrinkToFit MinScale="0.5">
                                         <TextBlock Text="{Binding [TvPreview], Source={x:Static s:Loc.Instance}}" />
                                     </ui:ShrinkToFit>
                                 </RadioButton>
                                 <RadioButton GroupName="TvDisplay" Theme="{StaticResource SegButton}" Padding="4,5"
                                              IsChecked="{Binding PreviewDisplay, Converter={StaticResource Equals}, ConverterParameter=Boxart}">
-                                    <ui:ShrinkToFit MinScale="0.55">
+                                    <ui:ShrinkToFit MinScale="0.5">
                                         <TextBlock Text="{Binding [TvBoxart], Source={x:Static s:Loc.Instance}}" />
                                     </ui:ShrinkToFit>
                                 </RadioButton>
                                 <RadioButton GroupName="TvDisplay" Theme="{StaticResource SegButton}" Padding="4,5"
                                              IsChecked="{Binding PreviewDisplay, Converter={StaticResource Equals}, ConverterParameter=Title}">
-                                    <ui:ShrinkToFit MinScale="0.55">
+                                    <ui:ShrinkToFit MinScale="0.5">
                                         <TextBlock Text="{Binding [TvTitle], Source={x:Static s:Loc.Instance}}" />
                                     </ui:ShrinkToFit>
                                 </RadioButton>
                                 <RadioButton GroupName="TvDisplay" Theme="{StaticResource SegButton}" Padding="4,5"
                                              IsChecked="{Binding PreviewDisplay, Converter={StaticResource Equals}, ConverterParameter=Snap}">
-                                    <ui:ShrinkToFit MinScale="0.55">
+                                    <ui:ShrinkToFit MinScale="0.5">
                                         <TextBlock Text="{Binding [TvSnap], Source={x:Static s:Loc.Instance}}" />
                                     </ui:ShrinkToFit>
                                 </RadioButton>
-                            </UniformGrid>
+                            </ui:FitRow>
                         </ui:SkinBorder>
                         <StackPanel DockPanel.Dock="Bottom">
                             <Button Theme="{StaticResource AccentButton}" Command="{Binding LaunchCommand}" Content="{Binding LaunchButtonText}"

@@ -337,4 +337,12 @@ public class DebugRoundTests
             Assert.Equal(new[] { (byte)s }, File.ReadAllBytes(Path.Combine(t.Path, n + ".srm")));
         }
     }
+
+    [Fact]
+    public void Switch_buttons_share_the_width_evenly_or_by_text_length()
+    {
+        Assert.Equal(new double[] { 100, 100, 100 }, Ui.FitRow.Split(300, [98, 40, 60]));
+        Assert.Equal(new double[] { 150, 100, 50 }, Ui.FitRow.Split(300, [120, 80, 40]));
+        Assert.Equal(new double[] { 180, 60, 60 }, Ui.FitRow.Split(300, [360, 120, 120]));
+    }
 }

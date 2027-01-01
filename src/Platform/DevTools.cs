@@ -244,16 +244,24 @@ internal static class DevTools
                 await Task.Delay(500);
                 break;
             }
+            case "rows":
+            {
+                // リネームの表の行の列が、見出しとそろっているかを調べる
+                var list = top.FindControl<ListBox>("RenameList")!;
+                foreach (var g in list.GetVisualDescendants().OfType<ListBoxItem>().Select(i => i.GetVisualDescendants().OfType<Grid>().First()).Take(5))
+                    AppLog.Write($"行 幅={g.Bounds.Width:0} 求めた幅={g.DesiredSize.Width:0} 列={string.Join(",", g.ColumnDefinitions.Select(c => c.ActualWidth.ToString("0")))}");
+                break;
+            }
             case "segs":
             {
-                // TV の下の4つの切り替えの文字が枠に入っているかを、言語×フォントで測る（segs=1000x700:1）
+                // TV の下の4つの切り替えの文字が枠に入っているかを、言語×フォントで測る（segs=1000x700:1、半分だけなら segs=1000x700:1:0）
                 var v = arg.Split(':');
                 var wh = v[0].Split('x');
                 vm.UiScale = double.Parse(v[1], System.Globalization.CultureInfo.InvariantCulture);
                 top.Width = double.Parse(wh[0]); top.Height = double.Parse(wh[1]);
                 int total = 0, cut = 0, small = 0;
                 double least = 1;
-                foreach (var lang in Loc.Languages.Select(l => l.code))
+                foreach (var lang in Loc.Languages.Select(l => l.code).Where((_, n) => v.Length < 3 || n % 2 == int.Parse(v[2]))) // 3つ目の数で、言語を半分ずつに分けられる
                     foreach (var font in Ui.FontManager.Fonts.Select(f => f.key))
                     foreach (var shown in new[] { "Preview", "Boxart", "Title", "Snap" }) // 選んだものは太字になる
                     {
@@ -262,7 +270,7 @@ internal static class DevTools
                         vm.PreviewDisplay = shown;
                         await Task.Delay(30);
                         top.UpdateLayout();
-                        foreach (var box in top.FindControl<Avalonia.Controls.Primitives.UniformGrid>("TvDisplays")!.GetVisualDescendants().OfType<Ui.ShrinkToFit>())
+                        foreach (var box in top.FindControl<Ui.FitRow>("TvDisplays")!.GetVisualDescendants().OfType<Ui.ShrinkToFit>())
                         {
                             var t = (TextBlock)box.Child!;
                             double scale = (t.RenderTransform as Avalonia.Media.ScaleTransform)?.ScaleX ?? 1, need = t.TextLayout.WidthIncludingTrailingWhitespace * scale;
