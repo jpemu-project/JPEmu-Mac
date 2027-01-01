@@ -57,7 +57,15 @@ public partial class HelpWindow : AppWindow
 
     // ---------- 表示 ----------
 
-    private static IBrush? B(string key) => Res.Brush(key);
+    /// <summary>
+    /// 色をテーマに結ぶ。この窓は開いたまま設定でテーマを変えられるので、色を一度だけ読むと、古い色が残って字が読めなくなる。
+    /// 部品のほうから色をたどるので、目次と本文を作り直したとき、前の部品は残らない
+    /// </summary>
+    private static T Paint<T>(T o, AvaloniaProperty property, string key) where T : StyledElement
+    {
+        o.Bind(property, o.GetResourceObservable(key));
+        return o;
+    }
 
     private void Render(string source)
     {
@@ -76,12 +84,12 @@ public partial class HelpWindow : AppWindow
 
             if (line.StartsWith("# "))
             {
-                var p = new Border
+                var p = Paint(new Border
                 {
-                    BorderBrush = B("LineBrush"), BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 0, 0, 6),
+                    BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 0, 0, 6),
                     Margin = new Thickness(0, Body.Children.Count == 0 ? 0 : 30, 0, 8),
                     Child = new SelectableTextBlock { Text = line[2..], FontSize = 23, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap }
-                };
+                }, Border.BorderBrushProperty, "LineBrush");
                 Body.Children.Add(p);
                 AddToc(line[2..], p, false);
             }
@@ -115,7 +123,7 @@ public partial class HelpWindow : AppWindow
                         double w = i == columns - 1 ? (columns == 2 ? 1.6 : 1.2) : (i == 0 ? 0.8 : 0.6);
                         table.ColumnDefinitions.Add(new ColumnDefinition(w, GridUnitType.Star));
                     }
-                    Body.Children.Add(new Border { Child = table, BorderBrush = B("LineBrush"), BorderThickness = new Thickness(1), Margin = new Thickness(0, 8, 0, 12) });
+                    Body.Children.Add(Paint(new Border { Child = table, BorderThickness = new Thickness(1), Margin = new Thickness(0, 8, 0, 12) }, Border.BorderBrushProperty, "LineBrush"));
                 }
                 table.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
                 for (int i = 0; i < Math.Min(columns, cells.Count); i++)
@@ -124,9 +132,10 @@ public partial class HelpWindow : AppWindow
                     if (header) t.FontWeight = FontWeight.SemiBold;
                     var cell = new Border
                     {
-                        Child = t, Padding = new Thickness(10, 6, 10, 6), BorderBrush = B("LineBrush"), BorderThickness = new Thickness(0, 0, 1, 1),
-                        Background = header ? B("Panel3Brush") : tableRow % 2 == 0 ? B("Panel2Brush") : B("PanelBrush")
+                        Child = t, Padding = new Thickness(10, 6, 10, 6), BorderThickness = new Thickness(0, 0, 1, 1)
                     };
+                    Paint(cell, Border.BorderBrushProperty, "LineBrush");
+                    Paint(cell, Border.BackgroundProperty, header ? "Panel3Brush" : tableRow % 2 == 0 ? "Panel2Brush" : "PanelBrush");
                     Grid.SetRow(cell, tableRow);
                     Grid.SetColumn(cell, i);
                     table.Children.Add(cell);
@@ -136,12 +145,14 @@ public partial class HelpWindow : AppWindow
             else if (line.StartsWith("> "))
             {
                 var t = Paragraph(line[2..]);
-                t.Foreground = B("SubBrush");
-                Body.Children.Add(new Border
+                Paint(t, TextBlock.ForegroundProperty, "SubBrush");
+                var note = new Border
                 {
-                    Child = t, Background = B("Panel2Brush"), BorderBrush = B("AccentTextBrush"), BorderThickness = new Thickness(3, 0, 0, 0),
+                    Child = t, BorderThickness = new Thickness(3, 0, 0, 0),
                     Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(0, 8, 0, 10)
-                });
+                };
+                Paint(note, Border.BackgroundProperty, "Panel2Brush");
+                Body.Children.Add(Paint(note, Border.BorderBrushProperty, "AccentTextBrush"));
             }
             else
             {
@@ -163,7 +174,8 @@ public partial class HelpWindow : AppWindow
                 t.Inlines!.Add(new Run(part[2..^2]) { FontWeight = FontWeight.Bold });
             else if (part.StartsWith('`') && part.EndsWith('`') && part.Length > 2)
                 // キーやファイル名は、地の色と字体を変えて目立たせる
-                t.Inlines!.Add(new Run("\u2009" + part[1..^1] + "\u2009") { FontFamily = Res.Font("MonoFont"), FontSize = 13, Background = B("Panel3Brush"), Foreground = B("TextBrush") });
+                t.Inlines!.Add(Paint(Paint(new Run("\u2009" + part[1..^1] + "\u2009") { FontFamily = Res.Font("MonoFont"), FontSize = 13 },
+                    TextElement.BackgroundProperty, "Panel3Brush"), TextElement.ForegroundProperty, "TextBrush"));
             else
                 t.Inlines!.Add(new Run(part));
         }
@@ -175,21 +187,20 @@ public partial class HelpWindow : AppWindow
         // 目次は左寄せで並べる（ボタンの見た目は中央寄せなので、文字と枠で作る）
         var item = new Border
         {
-            Child = new TextBlock
+            Child = Paint(new TextBlock
             {
                 Text = text,
                 TextWrapping = TextWrapping.Wrap,
                 FontSize = sub ? 13 : 14,
-                FontWeight = sub ? FontWeight.Normal : FontWeight.SemiBold,
-                Foreground = sub ? B("SubBrush") : B("TextBrush")
-            },
+                FontWeight = sub ? FontWeight.Normal : FontWeight.SemiBold
+            }, TextBlock.ForegroundProperty, sub ? "SubBrush" : "TextBrush"),
             Background = Brushes.Transparent,
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(sub ? 22 : 10, 5, 8, 5),
             Margin = new Thickness(0, sub ? 0 : 8, 0, 0),
             Cursor = new Cursor(StandardCursorType.Hand)
         };
-        item.PointerEntered += (_, _) => item.Background = B("Panel3Brush");
+        item.PointerEntered += (_, _) => item.Background = Res.Brush("Panel3Brush");
         item.PointerExited += (_, _) => item.Background = Brushes.Transparent;
         item.PointerReleased += (_, _) =>
         {
