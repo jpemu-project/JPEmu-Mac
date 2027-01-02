@@ -43,6 +43,39 @@ public sealed class FitRow : Panel
 }
 
 /// <summary>
+/// 左に説明、右にボタンの並び（子は、この順に2つ）。説明に残る幅が MinText より狭くなるときは、説明を上の段に移す。
+/// 横に並べたままだと、説明が1文字ずつ折り返して縦に伸び、上の一覧を押しつぶす
+/// </summary>
+public sealed class TextAndButtons : Panel
+{
+    public double MinText { get; set; } = 180;
+
+    private const double Gap = 8;
+    private bool stacked;
+
+    protected override Size MeasureOverride(Size available)
+    {
+        Control text = Children[0], buttons = Children[1];
+        buttons.Measure(Size.Infinity);
+        double rest = available.Width - buttons.DesiredSize.Width;
+        stacked = rest < MinText;
+        if (stacked) buttons.Measure(new Size(available.Width, double.PositiveInfinity));
+        text.Measure(new Size(stacked ? available.Width : rest, double.PositiveInfinity));
+        Size t = text.DesiredSize, b = buttons.DesiredSize;
+        return stacked ? new Size(Math.Max(t.Width, b.Width), t.Height + Gap + b.Height) : new Size(t.Width + b.Width, Math.Max(t.Height, b.Height));
+    }
+
+    protected override Size ArrangeOverride(Size size)
+    {
+        Control text = Children[0], buttons = Children[1];
+        double w = Math.Min(size.Width, buttons.DesiredSize.Width), top = stacked ? text.DesiredSize.Height + Gap : 0;
+        text.Arrange(new Rect(0, 0, stacked ? size.Width : size.Width - w, stacked ? text.DesiredSize.Height : size.Height));
+        buttons.Arrange(new Rect(size.Width - w, top, w, Math.Max(0, size.Height - top)));
+        return size;
+    }
+}
+
+/// <summary>
 /// 中身（文字）が幅に入りきらないときだけ、入る大きさまで縮める。MinScale より小さくはしない
 /// （それでも入らなければ、中身の「…」や折り返しに任せる）。フォントや文字サイズが変わっても、その場で決め直す
 /// </summary>

@@ -71,9 +71,12 @@ public partial class CoreDownloadWindow : AppWindow
         CoreGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150, GridUnitType.Star), MinWidth = 112, MaxWidth = 150 });
 
         var muted = Res.Brush("MutedBrush");
+        // 長い訳文や幅の広いフォントでも切れないように、入りきらないときだけ縮める
+        static ShrinkToFit Fit(TextBlock text, Thickness margin) =>
+            new() { Child = text, Margin = margin, MinScale = 0.6, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
         void Header(int col, string text)
         {
-            var tb = new TextBlock { Text = text, Foreground = muted, FontSize = 12.5, Margin = new Thickness(4, 4, 8, 6) };
+            var tb = Fit(new TextBlock { Text = text, Foreground = muted, FontSize = 12.5 }, new Thickness(4, 4, 8, 6));
             Grid.SetColumn(tb, col);
             CoreGrid.Children.Add(tb);
         }
@@ -111,7 +114,7 @@ public partial class CoreDownloadWindow : AppWindow
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(4, 3, 8, 3)
             };
-            var size = new TextBlock { Text = "…", Foreground = muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 8, 0) };
+            var size = new TextBlock { Text = "…", Foreground = muted };
             var status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 0, 4, 0) };
 
             // 行のどこをクリックしてもチェックを切り替えられるようにする
@@ -122,11 +125,11 @@ public partial class CoreDownloadWindow : AppWindow
             Grid.SetColumnSpan(hit, 4);
             CoreGrid.Children.Add(hit);
 
-            foreach (var (el, col) in new (Control, int)[] { (check, 0), (name, 1), (systems, 2), (size, 3), (status, 4) })
+            foreach (var (el, col) in new (Control, int)[] { (check, 0), (name, 1), (systems, 2), (Fit(size, new Thickness(4, 0, 8, 0)), 3), (status, 4) })
             {
                 Grid.SetRow(el, row);
                 Grid.SetColumn(el, col);
-                if (el is TextBlock t) t.IsHitTestVisible = false;
+                if (el is not CheckBox) el.IsHitTestVisible = false;
                 CoreGrid.Children.Add(el);
             }
             rows.Add(new Row { Core = core, Check = check, Size = size, Status = status });

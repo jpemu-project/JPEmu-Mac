@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="using:JPEmuRenamer.Services"
         Title="{Binding [PlaySettings], Source={x:Static s:Loc.Instance}}"
-        Width="760" Height="820" MinWidth="560" MinHeight="480"
+        Width="760" Height="820" MinWidth="580" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource DialogBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="{DynamicResource UiFont}" FontSize="14" UseLayoutRounding="True">

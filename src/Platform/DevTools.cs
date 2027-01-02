@@ -349,6 +349,24 @@ internal static class DevTools
                 }
                 break;
             }
+            case "fits":
+            {
+                // 今の窓で、折り返さない文字の切れと、部品の右端のはみ出しを探す（fits=印）
+                foreach (var t in top.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text) && t.TextWrapping == Avalonia.Media.TextWrapping.NoWrap))
+                {
+                    var probe = new TextBlock { Text = t.Text, FontFamily = t.FontFamily, FontSize = t.FontSize, FontWeight = t.FontWeight };
+                    probe.Measure(Size.Infinity);
+                    var cell = t.GetVisualAncestors().OfType<Control>().FirstOrDefault(c => c.GetVisualParent() is Grid);
+                    double scale = t.TransformToVisual(top) is { } m ? m.M11 : 1, need = probe.DesiredSize.Width * scale, has = Math.Min(t.Bounds.Width * scale, cell?.Bounds.Width ?? 9999);
+                    if (need > has + 1.5) AppLog.Write($"{arg} 切れ {need:0}>{has:0}「{t.Text}」");
+                }
+                foreach (var c in top.GetVisualDescendants().OfType<Control>().Where(c => c is ComboBox or Button && c.IsEffectivelyVisible && c.GetVisualParent() is Grid or StackPanel))
+                {
+                    var box = c.GetVisualAncestors().OfType<Control>().FirstOrDefault(x => x is ScrollViewer or Window);
+                    if (box != null && c.TranslatePoint(new Point(c.Bounds.Width, 0), box) is { } r && r.X > box.Bounds.Width + 1) AppLog.Write($"{arg} はみ出し {c.GetType().Name} {r.X:0}>{box.Bounds.Width:0}");
+                }
+                break;
+            }
             case "cut":
             {
                 // 切り取りで文字が残らないかを、偽のクリップボードで試す（本物には触らない）。cut=遅れ(ms),遅れ,…

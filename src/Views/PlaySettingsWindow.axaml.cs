@@ -330,10 +330,16 @@ public partial class PlaySettingsWindow : AppWindow
     {
         RegisterTab(tab, prop);
         var panel = new DockPanel();
-        var valueText = new TextBlock { Width = 70, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-        DockPanel.SetDock(valueText, Dock.Right);
+        // 一番長くなる値の幅を、見えない文字で取っておく（値が変わっても、つまみの幅が動かないように）
+        var valueText = new TextBlock();
+        var valueBox = new Panel
+        {
+            MinWidth = 70, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0),
+            Children = { new TextBlock { Text = string.Format(format, max), Opacity = 0 }, valueText }
+        };
+        DockPanel.SetDock(valueBox, Dock.Right);
         var slider = new Slider { Minimum = min, Maximum = max, TickFrequency = step, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
-        panel.Children.Add(valueText);
+        panel.Children.Add(valueBox);
         panel.Children.Add(slider);
         bool updating = false;
         slider.ValueChanged += (_, _) =>
@@ -475,7 +481,12 @@ public partial class PlaySettingsWindow : AppWindow
 
         void Header(int col, string text)
         {
-            var tb = new TextBlock { Text = text, Foreground = Res.Brush("MutedBrush"), FontSize = 12.5, Margin = new Thickness(4, 0, 4, 4) };
+            var tb = new ShrinkToFit
+            {
+                Child = new TextBlock { Text = text, Foreground = Res.Brush("MutedBrush"), FontSize = 12.5 },
+                Margin = new Thickness(4, 0, 4, 4),
+                HorizontalAlignment = HorizontalAlignment.Left
+            };
             Grid.SetColumn(tb, col);
             grid.Children.Add(tb);
         }

@@ -24,18 +24,20 @@
         </Border>
 
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource FooterBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button x:Name="CancelButton" Click="OnCancel" Margin="0,0,10,0" MinWidth="100" IsVisible="False" />
-                    <Button x:Name="UpdateAllButton" Click="OnUpdateAll" Margin="0,0,10,0" MinWidth="140" />
-                    <Button x:Name="DownloadButton" Theme="{StaticResource AccentButton}" Click="OnDownload" Margin="0,0,10,0" MinWidth="140" />
-                    <Button x:Name="CloseButton" IsCancel="True" Click="OnClose" MinWidth="100" />
-                </StackPanel>
+            <ui:TextAndButtons>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
                     <TextBlock x:Name="SummaryText" TextWrapping="Wrap" />
                     <ProgressBar x:Name="Progress" Height="6" Margin="0,6,0,0" Maximum="1" IsVisible="False" />
                 </StackPanel>
-            </DockPanel>
+                <ui:ShrinkToFit HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="CancelButton" Click="OnCancel" Margin="0,0,10,0" MinWidth="100" IsVisible="False" />
+                        <Button x:Name="UpdateAllButton" Click="OnUpdateAll" Margin="0,0,10,0" MinWidth="140" />
+                        <Button x:Name="DownloadButton" Theme="{StaticResource AccentButton}" Click="OnDownload" Margin="0,0,10,0" MinWidth="140" />
+                        <Button x:Name="CloseButton" IsCancel="True" Click="OnClose" MinWidth="100" />
+                    </StackPanel>
+                </ui:ShrinkToFit>
+            </ui:TextAndButtons>
         </Border>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">

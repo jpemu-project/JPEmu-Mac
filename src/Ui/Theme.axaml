@@ -283,9 +283,10 @@
                         <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
                               Data="M0,0 L5,5 L10,0" Stroke="{DynamicResource InputMutedBrush}" StrokeThickness="1.6" />
                     </ui:SkinBorder>
-                    <ContentControl x:Name="ContentPresenter" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" Focusable="False"
-                                    VerticalAlignment="Center" HorizontalAlignment="Left"
-                                    Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding ItemTemplate}" />
+                    <!-- 長い項目は、入りきらないときだけ縮める -->
+                    <ui:ShrinkToFit MinScale="0.6" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <ContentControl x:Name="ContentPresenter" Focusable="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding ItemTemplate}" />
+                    </ui:ShrinkToFit>
                     <Popup x:Name="PART_Popup" WindowManagerAddShadowHint="False" MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
                            MaxHeight="{TemplateBinding MaxDropDownHeight}" PlacementTarget="Bd" Placement="BottomEdgeAlignedLeft"
                            IsLightDismissEnabled="True" InheritsTransform="True"
