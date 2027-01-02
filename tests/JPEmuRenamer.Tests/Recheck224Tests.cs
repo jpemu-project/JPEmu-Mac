@@ -47,6 +47,8 @@ public class Recheck224Tests : IDisposable
     [Theory]
     [InlineData("Pokémon - Edición Roja (Spain)")]
     [InlineData("Ma chanson préférée (France)")]
+    [InlineData("Le “Éàb” (France)")]
+    [InlineData("Rock ’n’Roll (Europe)")]
     [InlineData("Über Österreich – Spaß (Germany)")]
     public void Old_western_dats_do_not_turn_into_kanji(string title)
     {
@@ -54,6 +56,16 @@ public class Recheck224Tests : IDisposable
         var w = TextFiles.ShiftJis is null ? null! : Encoding.GetEncoding(1252);
         Assert.Equal(title, Assert.Single(DatParser.Parse(t.File("a.dat", w.GetBytes(Clr.Replace("テスト", "x").Replace(Title, title))))).Title);
         Assert.Equal(title, Assert.Single(DatParser.Parse(t.File("b.dat", w.GetBytes(Xml("").Replace(Title, title))))).Title);
+    }
+
+    [Theory]
+    [InlineData("三國志")]
+    [InlineData("がんばれゴエモン")]
+    [InlineData("信長の野望")]
+    public void Short_japanese_dats_are_still_read_as_shift_jis(string title)
+    {
+        using var t = new TempDir();
+        Assert.Equal(title, Assert.Single(DatParser.Parse(t.File("a.dat", TextFiles.ShiftJis.GetBytes(Clr.Replace("テスト", "x").Replace(Title, title))))).Title);
     }
 
     [Fact]

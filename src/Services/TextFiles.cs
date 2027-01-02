@@ -40,11 +40,13 @@ public static class TextFiles
         return Regex.Matches(text, "[\u3000-\u9FFF]{2,}").Any(m => LooksJapanese(m.Value)) && text.Count(c => c is '\uFFFD' or '\u30FB') <= bad ? ShiftJis : Encoding.GetEncoding(1252);
     }
 
-    /// <summary>"préférée" は「é＋英字」の組が3つの漢字に見える。2バイト目がどれも英数字の範囲なら、欧文とみなす（日本語では、そういう字ばかりが続くことはまず無い）</summary>
+    /// <summary>"préférée" は「é＋英字」の組が3つの漢字に見える。欧文のアクセント付きの字は 0xC0 以上なので、
+    /// 続いた2文字の1バイト目がどちらも 0x9F 以下（かなと、よく使う漢字）で、どちらかの2バイト目が 0x80 以上のときだけ、日本語とみなす（Windows版と同じ）</summary>
     private static bool LooksJapanese(string run)
     {
         var bytes = ShiftJis.GetBytes(run);
-        for (int i = 1; i < bytes.Length; i += 2) if (bytes[i] >= 0x80) return true;
+        for (int i = 0; i + 3 < bytes.Length; i += 2)
+            if (bytes[i] <= 0x9F && bytes[i + 2] <= 0x9F && (bytes[i + 1] >= 0x80 || bytes[i + 3] >= 0x80)) return true;
         return false;
     }
 
