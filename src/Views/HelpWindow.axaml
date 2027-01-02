@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="using:JPEmuRenamer.Services"
         Title="{Binding [HelpTitle], Source={x:Static s:Loc.Instance}}"
-        Width="1040" Height="800" MinWidth="680" MinHeight="420"
+        Width="1040" Height="800" MinWidth="760" MinHeight="420"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource DialogBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="{DynamicResource UiFont}" FontSize="14" UseLayoutRounding="True">
@@ -14,6 +14,12 @@
             <DockPanel>
                 <Button DockPanel.Dock="Right" IsCancel="True" Click="OnClose" MinWidth="100"
                         Content="{Binding [Close], Source={x:Static s:Loc.Instance}}" />
+                <!-- 今の版（どこまで読み進めても、いつも見える）。押すと公式サイトを開く -->
+                <Button x:Name="VersionLink" DockPanel.Dock="Right" Theme="{StaticResource LinkButton}" Margin="16,0" VerticalAlignment="Center" Click="OnOfficialSite">
+                    <ToolTip.Tip>
+                        <TextBlock><Run Text="{Binding [OfficialSite], Source={x:Static s:Loc.Instance}, Mode=OneWay}" /><Run Text="：" /><Run Text="{x:Static s:Launcher.OfficialSite}" /></TextBlock>
+                    </ToolTip.Tip>
+                </Button>
                 <ui:SkinBorder Theme="{StaticResource SegGroup}" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
                         <RadioButton x:Name="PlayTab" GroupName="HelpTab" Theme="{StaticResource SegButton}"

@@ -25,6 +25,9 @@ public partial class HelpWindow : AppWindow
     /// </summary>
     private const string SupportUrl = "https://ko-fi.com/jpemu";
 
+    /// <summary>今の版（例：2.2.4）。csproj の Version から入る</summary>
+    public static string AppVersion { get; } = typeof(HelpWindow).Assembly.GetName().Version?.ToString(3) ?? "";
+
     public HelpWindow(string tab = "Play")
     {
         InitializeComponent();
@@ -44,10 +47,13 @@ public partial class HelpWindow : AppWindow
     {
         if ((sender as RadioButton)?.IsChecked != true) return;
         var lang = Loc.Instance.Language;
+        VersionLink.Content = Loc.F("HelpVersion", AppVersion);
         Render(RenameTab.IsChecked == true ? HelpContent.Rename(lang) : HelpContent.Play(lang));
     }
 
     private void OnClose(object sender, RoutedEventArgs e) => Close();
+
+    private void OnOfficialSite(object sender, RoutedEventArgs e) => Services.Launcher.OpenUrl(Services.Launcher.OfficialSite);
 
     private void OnSupport(object sender, RoutedEventArgs e)
     {

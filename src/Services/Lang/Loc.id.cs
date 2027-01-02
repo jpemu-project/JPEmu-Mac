@@ -208,6 +208,7 @@ public sealed partial class Loc
         ["Help"] = "Bantuan",
         ["HelpTip"] = "Buka panduan (F1)",
         ["HelpTitle"] = "Panduan JPEmu Renamer",
+        ["HelpVersion"] = "Versi {0}",
         ["HelpPlay"] = "Bermain",
         ["HelpRename"] = "Mengganti nama",
         ["SupportDev"] = "Dukung pengembangan",

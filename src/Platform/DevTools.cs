@@ -321,6 +321,59 @@ internal static class DevTools
                 }
                 break;
             }
+            case "helpbar":
+            {
+                // ヘルプの上の帯が、いちばん狭い窓でも並びきるかを、言語×フォントで測る（helpbar=フォント,フォント,…。空は標準）
+                foreach (var font in arg.Split(','))
+                {
+                    Ui.FontManager.Apply(font); vm.Settings.UiFont = font;
+                    var results = new List<string>();
+                    foreach (var lang in Loc.Languages.Select(l => l.code))
+                    {
+                        Loc.Instance.Language = lang;
+                        var help = new HelpWindow { ShowActivated = false };
+                        help.Width = help.MinWidth; help.Height = 500;
+                        help.Show(window);
+                        await Task.Delay(120);
+                        help.UpdateLayout();
+                        double X(Control c, double x) => c.TranslatePoint(new Point(x, 0), help)!.Value.X;
+                        var support = help.FindControl<Button>("SupportButton")!;
+                        var version = help.FindControl<Button>("VersionLink")!;
+                        var text = version.GetVisualDescendants().OfType<TextBlock>().First();
+                        double gap = X(version, 0) - X(support, support.Bounds.Width);
+                        bool bad = gap < 8 || text.TextLayout.TextLines.Count != 1 || !text.Text!.EndsWith(HelpWindow.AppVersion) || support.Bounds.Width + 0.5 < support.DesiredSize.Width - support.Margin.Left;
+                        results.Add($"{lang}:{gap:0}{(bad ? "【窮屈】" : "")}");
+                        help.Close();
+                    }
+                    AppLog.Write($"ヘルプの帯 {font}：" + string.Join(" / ", results));
+                }
+                break;
+            }
+            case "cut":
+            {
+                // 切り取りで文字が残らないかを、偽のクリップボードで試す（本物には触らない）。cut=遅れ(ms),遅れ,…
+                var locator = typeof(AvaloniaLocator).GetProperty("CurrentMutable")!.GetValue(null)!;
+                var type = typeof(Avalonia.Input.Platform.IClipboard);
+                var fake = System.Reflection.DispatchProxy.Create<Avalonia.Input.Platform.IClipboard, FakeClipboard>();
+                var bound = typeof(AvaloniaLocator).GetMethod("Bind")!.MakeGenericMethod(type).Invoke(locator, null)!;
+                bound.GetType().GetMethod("ToConstant")!.MakeGenericMethod(type).Invoke(bound, [fake]);
+                if (!ReferenceEquals(window.Clipboard, fake)) throw new InvalidOperationException("clipboard");
+                var box = window.FindControl<TextBox>("SearchBox")!;
+                var mac = (Avalonia.Input.Platform.PlatformHotkeyConfiguration)Activator.CreateInstance(typeof(Avalonia.Input.Platform.PlatformHotkeyConfiguration), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.OptionalParamBinding, null, [Avalonia.Input.KeyModifiers.Meta, Avalonia.Input.KeyModifiers.Shift, Avalonia.Input.KeyModifiers.Alt], null)!;
+                AppLog.Write("切り取り Macのキー：" + string.Join(",", mac.Cut));
+                foreach (var delay in arg.Split(',').Select(int.Parse))
+                {
+                    FakeClipboard.Delay = delay; FakeClipboard.Text = null;
+                    box.Focus(); box.Text = "one two"; box.SelectionStart = 0; box.SelectionEnd = 4;
+                    var g = Application.Current!.PlatformSettings!.HotkeyConfiguration.Cut[0];
+                    box.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = g.Key, KeyModifiers = g.KeyModifiers, Source = box });
+                    await Task.Delay(delay + 300);
+                    var after = box.Text; box.Undo();
+                    AppLog.Write($"切り取り 遅れ{delay}：残り「{after}」 写し「{FakeClipboard.Text}」 元に戻す「{box.Text}」" + (after == "two" && FakeClipboard.Text == "one " && box.Text == "one two" ? " よし" : "【だめ】"));
+                }
+                box.Text = "";
+                break;
+            }
             case "logo":
             {
                 // ロゴが機種の欄の真ん中にあるか、上の段が窓に収まっているかを、窓の幅×言語で測る（logo=幅,幅,…:倍率）
@@ -484,4 +537,13 @@ internal static class DevTools
         }
     }
 #endif
+}
+
+/// <summary>点検用の偽のクリップボード</summary>
+public class FakeClipboard : System.Reflection.DispatchProxy
+{
+    public static int Delay;
+    public static string? Text;
+    protected override object? Invoke(System.Reflection.MethodInfo? m, object?[]? a) => m!.ReturnType == typeof(Task) ? Put(a) : throw new NotSupportedException(m.Name);
+    private static async Task Put(object?[]? a) { await Task.Delay(Delay); Text = a?[0] as string; }
 }

@@ -851,11 +851,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <!-- 公式サイトの案内（GitHub から直接ダウンロードして、サイトを見ない人が多いので、いつも見える下の欄に置く） -->
-                <Button Grid.Column="2" Theme="{StaticResource LinkButton}" Foreground="{DynamicResource FooterLinkBrush}" VerticalAlignment="Center" FontSize="12" Margin="18,0,0,0" Click="OnOfficialSite"
-                        Content="{Binding [OfficialSite], Source={x:Static s:Loc.Instance}}" ToolTip.Tip="https://jpemu-project.github.io/" />
                 <StackPanel x:Name="FooterLeft" VerticalAlignment="Center">
                     <TextBlock Text="{Binding StatusText}" Theme="{StaticResource FooterText}" FontSize="12" />
                     <ProgressBar IsIndeterminate="True" Margin="0,6,0,0" MaxWidth="300" HorizontalAlignment="Left" Width="300"

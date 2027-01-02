@@ -506,8 +506,6 @@ public partial class MainWindow : AppWindow
         if (vm.SelectedItem != null) vm.LaunchCommand.Execute(null);
     }
 
-    private void OnOfficialSite(object sender, RoutedEventArgs e) => Services.Launcher.OpenUrl(Services.Launcher.OfficialSite);
-
     private void OnGameKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && vm.SelectedItem != null)

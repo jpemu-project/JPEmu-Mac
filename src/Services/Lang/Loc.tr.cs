@@ -209,6 +209,7 @@ public sealed partial class Loc
         ["Help"] = "Yardım",
         ["HelpTip"] = "Kılavuzu aç (F1)",
         ["HelpTitle"] = "JPEmu Renamer kılavuzu",
+        ["HelpVersion"] = "Sürüm {0}",
         ["HelpPlay"] = "Oyun oynama",
         ["HelpRename"] = "Yeniden adlandırma",
         ["SupportDev"] = "Geliştirmeyi destekle",
