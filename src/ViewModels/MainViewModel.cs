@@ -775,7 +775,7 @@ public partial class MainViewModel : ObservableObject
             }
             catch (Exception ex)
             {
-                Info?.Invoke(Loc.F("LaunchFailed", ex.Message));
+                Info?.Invoke(Loc.F("LaunchFailed", Loc.Error(ex)));
             }
             return;
         }
@@ -822,7 +822,7 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             StatusText = before;
-            Info?.Invoke(Loc.F("CoreDownloadFailed", display, ex.Message));
+            Info?.Invoke(Loc.F("CoreDownloadFailed", display, Loc.Error(ex)));
             return false;
         }
         finally

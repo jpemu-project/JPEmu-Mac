@@ -248,7 +248,7 @@ public partial class CoreDownloadWindow : AppWindow
             catch (Exception ex)
             {
                 r.Failed = true;
-                r.Status.Text = Loc.F("BulkFailed", ex.Message);
+                r.Status.Text = Loc.F("BulkFailed", Loc.Error(ex));
                 r.Status.Foreground = Res.Brush("ErrFgBrush");
                 failed++;
             }

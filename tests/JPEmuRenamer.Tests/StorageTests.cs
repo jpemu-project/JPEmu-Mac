@@ -10,30 +10,22 @@ namespace JPEmuRenamer.Tests;
 /// </summary>
 public sealed class StorageTests : IDisposable
 {
-    private readonly string backup = Path.Combine(Path.GetTempPath(), "jpemu-test-data-" + Guid.NewGuid().ToString("N")[..8]);
+    // コア（約200MB）も入っているので、写さずにフォルダごと横へ移しておく
+    private readonly string backup = Storage.DataDir + "-backup-" + Guid.NewGuid().ToString("N")[..8];
 
     public StorageTests()
     {
-        if (Directory.Exists(Storage.DataDir)) CopyDir(Storage.DataDir, backup);
-        foreach (var f in Directory.GetFiles(Storage.DataDir, "*", SearchOption.AllDirectories)) File.Delete(f);
+        if (Directory.Exists(Storage.DataDir)) Directory.Move(Storage.DataDir, backup);
+        Directory.CreateDirectory(Storage.DataDir);
         Storage.SetPortableRoot("");
     }
 
     public void Dispose()
     {
         Storage.SetPortableRoot("");
-        foreach (var f in Directory.GetFiles(Storage.DataDir, "*", SearchOption.AllDirectories)) File.Delete(f);
-        if (Directory.Exists(backup)) { CopyDir(backup, Storage.DataDir); Directory.Delete(backup, true); }
-    }
-
-    private static void CopyDir(string from, string to)
-    {
-        foreach (var f in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
-        {
-            var d = Path.Combine(to, Path.GetRelativePath(from, f));
-            Directory.CreateDirectory(Path.GetDirectoryName(d)!);
-            File.Copy(f, d, true);
-        }
+        if (!Directory.Exists(backup)) return;
+        Directory.Delete(Storage.DataDir, true);
+        Directory.Move(backup, Storage.DataDir);
     }
 
     private static string SettingsJson => File.ReadAllText(Path.Combine(Storage.DataDir, "settings.json"));

@@ -101,7 +101,7 @@ public static class Renamer
                 File.Move(from, to);
                 part.Records.Add(r);
                 saves.Carry(from, to, r.GameKey, problems);
-                if (problems.Count > 0) throw new IOException(problems[0]);
+                if (problems.Count > 0) throw Loc.Own(new IOException(problems[0]));
                 return r;
             }
             try
@@ -318,6 +318,8 @@ public static class Renamer
                     || !check.Entries.Zip(zip.Entries).All(x => x.First.Length == x.Second.Length && x.First.Crc32 == x.Second.Crc32))
                     throw new InvalidDataException(zipPath);
             }
+            // 元の ZIP はこのあと無くなるので、書き切ってから入れ替える
+            DurableFile.Flush(tmp);
             File.Move(tmp, zipPath, true);
             return true;
         }

@@ -74,13 +74,79 @@ public sealed partial class Loc : INotifyPropertyChanged
     public static string T(string key) => Instance[key];
     public static string F(string key, params object[] args) => string.Format(Instance[key], args);
 
-    /// <summary>失敗の理由。.NET の説明は英語なので、よくあるものは画面の言語で出す</summary>
-    public static string Error(Exception ex) => ex is IOException ? (ex.HResult & 0xFFFF) switch
+    private const string OwnMark = "JPEmuRenamer.Own";
+
+    /// <summary>画面の言語で書いた文を持つ例外に印を付ける。Error はその文をそのまま出す</summary>
+    public static T Own<T>(T ex) where T : Exception
     {
-        32 or 33 => T("ErrInUse"),
-        39 or 112 => T("ErrDiskFull"),
-        _ => ex.InnerException is IOException or UnauthorizedAccessException ? Error(ex.InnerException) : ex.Message
-    } : ex is UnauthorizedAccessException ? T("ErrDenied") : ex.Message;
+        ex.Data[OwnMark] = true;
+        return ex;
+    }
+
+    /// <summary>失敗の理由を、画面の言語で返す。.NET や部品の説明は英語なので、そのまま出さずに種類で言い分け、元の文は動作の記録に残す</summary>
+    public static string Error(Exception ex)
+    {
+        if (ex.Data.Contains(OwnMark)) return ex.Message;
+        var key = ErrorKey(ex);
+        if (key is "ErrOther" or "ErrBroken" or "ErrDll" or "ErrServer") Platform.AppLog.Write($"{key}: {ex.GetType().Name}: {ex.Message}");
+        if (key == "ErrServer") return F(key, (int)((HttpRequestException)ex).StatusCode!);
+        if (key != "ErrOther") return T(key);
+        // 問い合わせで伝えてもらえるように、例外の名前だけを添える
+        while (ex.InnerException != null) ex = ex.InnerException;
+        return F(key, ex.GetType().Name);
+    }
+
+    private static string ErrorKey(Exception ex)
+    {
+        var key = ex switch
+        {
+            UnauthorizedAccessException => "ErrDenied",
+            FileNotFoundException or DirectoryNotFoundException or DriveNotFoundException => "ErrNotFound",
+            PathTooLongException => "ErrPath",
+            HttpRequestException { StatusCode: not null } => "ErrServer",
+            HttpRequestException or HttpIOException or System.Net.Sockets.SocketException or OperationCanceledException or TimeoutException => "ErrNetwork",
+            EndOfStreamException or InvalidDataException or System.Xml.XmlException or System.Text.Json.JsonException or Archives.NotSupportedArchiveException => "ErrBroken",
+            DllNotFoundException or EntryPointNotFoundException or BadImageFormatException => "ErrDll",
+            System.ComponentModel.Win32Exception w => StartErrorKey(w.NativeErrorCode),
+            IOException => IoErrorKey(ex.HResult & 0xFFFF, OperatingSystem.IsWindows()),
+            _ => ex.GetType().Namespace?.StartsWith("SharpCompress") == true ? "ErrBroken" : null
+        };
+        return key ?? (ex.InnerException != null ? ErrorKey(ex.InnerException) : "ErrOther");
+    }
+
+    /// <summary>ファイルの読み書きの失敗の番号。Windows と Mac で番号が違う</summary>
+    public static string? IoErrorKey(int code, bool windows) => windows
+        ? code switch
+        {
+            32 or 33 or 1224 => "ErrInUse",
+            39 or 112 => "ErrDiskFull",
+            5 or 19 => "ErrDenied",
+            2 or 3 => "ErrNotFound",
+            80 or 183 => "ErrExists",
+            123 or 206 => "ErrPath",
+            15 or 21 or 23 or 31 or 55 or 59 or 64 or 121 or 433 or 483 or 1005 or 1006 or 1117 or 1167 or 1392 => "ErrDevice",
+            _ => null
+        }
+        : code switch
+        {
+            16 or 35 => "ErrInUse",
+            28 or 69 => "ErrDiskFull",
+            1 or 13 or 30 => "ErrDenied",
+            2 => "ErrNotFound",
+            17 => "ErrExists",
+            63 or 92 => "ErrPath",
+            5 or 6 or 19 or 57 or 60 or 70 => "ErrDevice",
+            _ => null
+        };
+
+    /// <summary>ほかのアプリを起動できなかったときの番号</summary>
+    private static string? StartErrorKey(int code) => code switch
+    {
+        2 or 3 => "ErrNotFound",
+        5 or 13 => "ErrDenied",
+        8 or 193 or 216 => "ErrBroken",
+        _ => null
+    };
 
     public static string DetectOsLanguage()
     {
@@ -367,6 +433,15 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["ErrInUse"] = "ほかのソフトが使っています",
         ["ErrDenied"] = "使用中か、書き込みが許可されていません",
         ["ErrDiskFull"] = "空き容量が足りません",
+        ["ErrNotFound"] = "ファイルかフォルダが見つかりません",
+        ["ErrPath"] = "名前か場所が長すぎるか、使えない文字が入っています",
+        ["ErrExists"] = "同じ名前のファイルがもうあります",
+        ["ErrBroken"] = "ファイルが壊れているか、途中で切れています",
+        ["ErrNetwork"] = "インターネットにつながらないか、配布サイトから返事がありません",
+        ["ErrServer"] = "配布サイトから取得できません（番号 {0}）",
+        ["ErrDll"] = "必要な部品を読み込めません。ダウンロードし直すか、アプリのファイルがそろっているか確かめてください",
+        ["ErrOther"] = "思わぬ問題が起きました（{0}）",
+        ["ErrDevice"] = "ドライブを読み書きできません",
         ["KeptForSheet"] = "（{0} が使っているので、名前は変えません）",
         ["RenameWhilePlaying"] = "遊んでいる最中なので、名前を変えませんでした",
         ["RatingsLocked"] = "評価のファイルをほかのソフトが使っているので、保存しませんでした。少し待ってから、もう一度押してください",
@@ -891,6 +966,15 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["ErrInUse"] = "in use by another program",
         ["ErrDenied"] = "in use, or writing is not allowed",
         ["ErrDiskFull"] = "not enough free space",
+        ["ErrNotFound"] = "the file or folder was not found",
+        ["ErrPath"] = "the name or location is too long or contains characters that cannot be used",
+        ["ErrExists"] = "a file with the same name already exists",
+        ["ErrBroken"] = "the file is damaged or incomplete",
+        ["ErrNetwork"] = "no internet connection, or the download site is not responding",
+        ["ErrServer"] = "the download site returned an error (code {0})",
+        ["ErrDll"] = "a required component could not be loaded. Download it again, or check that all files of the app are present",
+        ["ErrOther"] = "an unexpected problem occurred ({0})",
+        ["ErrDevice"] = "the drive cannot be read or written",
         ["KeptForSheet"] = "(used by {0}, so the name is kept)",
         ["RenameWhilePlaying"] = "not renamed because the game is being played",
         ["RatingsLocked"] = "The ratings file is in use by another program, so nothing was saved. Wait a moment and click again.",

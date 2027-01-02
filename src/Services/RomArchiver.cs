@@ -165,7 +165,7 @@ public static class RomArchiver
     {
         if (OperatingSystem.IsMacOS())
         {
-            if (!Platform.MacNative.MoveToTrash(path)) throw new IOException(Loc.F("RecycleFailed", Path.GetFileName(path)));
+            if (!Platform.MacNative.MoveToTrash(path)) throw Loc.Own(new IOException(Loc.F("RecycleFailed", Path.GetFileName(path))));
             return;
         }
         var op = new ShFileOpStruct
@@ -175,6 +175,6 @@ public static class RomArchiver
             fFlags = FofAllowUndo | FofNoConfirmation | FofSilent | FofNoErrorUi
         };
         int r = SHFileOperation(ref op);
-        if (r != 0) throw new IOException(Loc.F("RecycleFailed", Path.GetFileName(path)));
+        if (r != 0) throw Loc.Own(new IOException(Loc.F("RecycleFailed", Path.GetFileName(path))));
     }
 }

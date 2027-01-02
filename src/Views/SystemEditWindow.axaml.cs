@@ -208,7 +208,7 @@ public partial class SystemEditWindow : AppWindow
         }
         catch (Exception ex)
         {
-            CoreStatus.Text = Loc.F("CoreDownloadFailed", core.DisplayName, ex.Message);
+            CoreStatus.Text = Loc.F("CoreDownloadFailed", core.DisplayName, Loc.Error(ex));
         }
         finally
         {

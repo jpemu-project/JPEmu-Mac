@@ -71,7 +71,8 @@ public sealed class SaveMemory(bool exactSize)
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 if (foreign && File.Exists(path)) KeepAside(path, move: false);
                 foreign = false;
-                File.WriteAllBytes(tmp, data);
+                // 書き切ってから入れ替える（直後に電源が切れても、前のセーブか新しいセーブのどちらかが残るように）
+                Services.DurableFile.Write(tmp, data);
                 File.Move(tmp, path, true);
                 last = data;
                 return true;

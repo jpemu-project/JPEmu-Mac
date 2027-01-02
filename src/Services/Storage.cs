@@ -360,7 +360,7 @@ public static class Storage
             return;
         }
         Directory.CreateDirectory(GamesDir);
-        WriteAtomic(p, SerializeStored(game, g => MapPaths(g.Play, "game:" + gameKey + "|", MapStored)));
+        WriteAtomic(p, SerializeStored(game, g => MapPaths(g.Play, "game:" + gameKey + "|", MapStored)), Keep.Durable);
     }
 
     /// <summary>コアが宣言した設定項目の控え（一度起動したコアの設定を、起動していなくても編集できるように）</summary>
@@ -428,7 +428,20 @@ public static class Storage
         // 壊れているものは、次の保存で上書きされる前に控えを取る。控えを取れないうちは、空として扱わない
         try { File.WriteAllText(path + ".broken", text); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new FileUnavailableException(path, ex); }
-        return null;
+        return LoadBackup(path, prepare);
+    }
+
+    /// <summary>壊れていたとき、前の正しい中身の控え（.bak。大事なファイルだけにある）から読む。無い・読めないときは null</summary>
+    private static T? LoadBackup<T>(string path, Action<T>? prepare) where T : class
+    {
+        try
+        {
+            if (JsonSerializer.Deserialize<T>(File.ReadAllText(path + BackupExt), Json) is not T value) return null;
+            prepare?.Invoke(value);
+            Platform.AppLog.Write("restored from backup: " + System.IO.Path.GetFileName(path));
+            return value;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException or NullReferenceException or ArgumentException or InvalidDataException) { return null; }
     }
 
     /// <summary>設定を読む。ほかのソフトが使っていて読めないときは FileUnavailableException（空の設定で始めると、次の保存で消えてしまうため）</summary>
@@ -465,7 +478,7 @@ public static class Storage
         }
     }
 
-    public static void SaveSettings(AppSettings settings) => WriteAtomic(SettingsPath, SerializeStored(settings, s => MapPaths(s, MapStored)));
+    public static void SaveSettings(AppSettings settings) => WriteAtomic(SettingsPath, SerializeStored(settings, s => MapPaths(s, MapStored)), Keep.Backup);
 
     public static Dictionary<string, RomFile> LoadCache(string systemId)
     {
@@ -561,7 +574,7 @@ public static class Storage
                 r.From = ToStoredPath(r.From);
                 r.To = ToStoredPath(r.To);
             }
-        }));
+        }), Keep.Backup);
 
     /// <summary>
     /// 記録を1回分足す。history.json に書けなければ、別のファイルに残して次の機会に合わせる。
@@ -651,18 +664,31 @@ public static class Storage
     {
         Directory.CreateDirectory(DataDir);
         var sorted = new SortedDictionary<string, int>(ratings.Where(kv => kv.Value is >= 1 and <= 3).ToDictionary(kv => kv.Key, kv => kv.Value), StringComparer.Ordinal);
-        WriteAtomic(RatingsPath, JsonSerializer.Serialize(sorted, Json));
+        WriteAtomic(RatingsPath, JsonSerializer.Serialize(sorted, Json), Keep.Backup);
     }
 
-    private static void WriteAtomic(string path, string content)
+    private const string BackupExt = ".bak";
+
+    /// <summary>どこまで守るか。Normal は作り直せるもの、Durable はディスクに書き切るもの、Backup はさらに前の中身の控えも残すもの</summary>
+    private enum Keep { Normal, Durable, Backup }
+
+    private static void WriteAtomic(string path, string content, Keep keep = Keep.Normal)
     {
         var tmp = path + ".tmp";
+        var data = System.Text.Encoding.UTF8.GetBytes(content);
         // 同期ソフトなどが一瞬だけつかんでいることがあるので、少し待って試し直す
         for (int i = 1; ; i++)
         {
             try
             {
-                File.WriteAllText(tmp, content);
+                if (keep == Keep.Normal) File.WriteAllBytes(tmp, data);
+                else
+                {
+                    if (keep == Keep.Backup) KeepPrevious(path);
+                    // 書き切るのは少し時間がかかるので、中身が同じなら書かない
+                    if (new FileInfo(path) is { Exists: true } now && now.Length == data.Length && File.ReadAllBytes(path).AsSpan().SequenceEqual(data)) return;
+                    DurableFile.Write(tmp, data);
+                }
                 File.Move(tmp, path, true);
                 return;
             }
@@ -671,5 +697,24 @@ public static class Storage
                 Thread.Sleep(50);
             }
         }
+    }
+
+    /// <summary>
+    /// 上書きする前の中身を控えに残す。控えを続けて書き直すと保存が遅くなるので、新しい控えがあれば何もしない。
+    /// 壊れている中身では、正しい控えを上書きしない。控えを取れなくても、保存は続ける
+    /// </summary>
+    private static void KeepPrevious(string path)
+    {
+        var bak = path + BackupExt;
+        try
+        {
+            if (!File.Exists(path)) return;
+            if (File.Exists(bak) && Math.Abs((DateTime.UtcNow - File.GetLastWriteTimeUtc(bak)).TotalMinutes) < 10) return;
+            var old = File.ReadAllBytes(path);
+            using (JsonDocument.Parse(old)) { }
+            DurableFile.Write(bak + ".tmp", old);
+            File.Move(bak + ".tmp", bak, true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
     }
 }

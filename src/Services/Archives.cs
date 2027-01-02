@@ -102,6 +102,16 @@ public static class Archives
     /// <summary>中のファイルを開いて、中身を読む</summary>
     public static void Read(string path, string entryName, Action<Stream> read)
     {
+        try { ReadEntry(path, entryName, read); }
+        // 壊れた圧縮ファイルでは、部品がいろいろな種類の例外を出すので、「壊れている」にそろえる
+        catch (Exception ex) when (ex is not (IOException or UnauthorizedAccessException or OperationCanceledException or InvalidDataException or OutOfMemoryException))
+        {
+            throw new InvalidDataException(path, ex);
+        }
+    }
+
+    private static void ReadEntry(string path, string entryName, Action<Stream> read)
+    {
         if (IsZip(path))
         {
             using var zip = OpenZip(path);

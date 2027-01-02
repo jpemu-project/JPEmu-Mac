@@ -283,7 +283,7 @@ public partial class MainWindow : AppWindow
         }
         catch (Exception ex)
         {
-            vm.Info?.Invoke(ex.Message);
+            vm.Info?.Invoke(Loc.Error(ex));
         }
     }
 

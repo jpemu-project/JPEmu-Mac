@@ -76,7 +76,7 @@ public partial class App : Application
             e.Handled = true;
             Dispatcher.UIThread.Post(() => 
             {
-                MessageBox.Show(e.Exception.Message, "JPEmu Renamer", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.Error(e.Exception), "JPEmu Renamer", MessageBoxButton.OK, MessageBoxImage.Error);
                 // メイン画面を出せなかったときは、見えないまま残らないように終わる
                 if (desktop.MainWindow == null) desktop.Shutdown(1);
             });

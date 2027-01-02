@@ -417,7 +417,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
         catch (Exception ex)
         {
             AppLog.Write("core error: " + ex);
-            Failed?.Invoke(ex.Message);
+            Failed?.Invoke(Loc.Error(ex));
         }
         finally
         {
@@ -451,7 +451,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
         try { CoreCatalog.EnsureCoreAssetsAsync(req.CoreName, req.BiosDir, CancellationToken.None).GetAwaiter().GetResult(); }
         catch (Exception ex)
         {
-            error = Loc.F("CoreAssetsFailed", req.CoreName, ex.Message);
+            error = Loc.F("CoreAssetsFailed", req.CoreName, Loc.Error(ex));
             return false;
         }
 
@@ -609,7 +609,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
         if (core == null || !CheatSupport.Supports(req.CoreName)) return;
         var codes = CheatSupport.AllForCore(req.CoreName, cheats);
         try { core.ApplyCheats(codes); }
-        catch (Exception ex) { Message?.Invoke(Loc.F("CheatApplyFailed", ex.Message)); return; }
+        catch (Exception ex) { Message?.Invoke(Loc.F("CheatApplyFailed", Loc.Error(ex))); return; }
         if (notify || codes.Count > 0) Message?.Invoke(Loc.F("CheatApplied", cheats.Count(c => c.Enabled && CheatSupport.ForCore(req.CoreName, c).Any())));
     }
 
@@ -697,6 +697,8 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
             }
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
+        WaitWrite(stateWrite);
+        WaitWrite(sramWrite);
         core?.Dispose();
         core = null;
         // 終わったら、元のゲームの名前に書き戻す（ほかの版や、ほかのソフトからも同じ名前で見える）
@@ -1005,13 +1007,23 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
             Message?.Invoke(Loc.T("MsgStateUnsupported"));
             return;
         }
-        var tmp = StatePath(slot) + ".tmp";
+        // 大きいものは書き切るのに時間がかかるので、ゲームを止めないように別のスレッドで書く。続けて押されたら、順番に書く
+        string path = StatePath(slot), dir = StateDir;
+        stateWrite = stateWrite.ContinueWith(_ => WriteState(path, dir, data, slot), TaskScheduler.Default);
+    }
+
+    /// <summary>クイックセーブを書いている途中のもの（読むときと終わるときは、終わるのを待つ）</summary>
+    private Task stateWrite = Task.CompletedTask;
+
+    private void WriteState(string path, string dir, byte[] data, int slot)
+    {
+        var tmp = path + ".tmp";
         try
         {
-            // 途中で失敗しても前のデータが壊れないように、別の名前で書いてから入れ替える
-            Directory.CreateDirectory(StateDir);
-            File.WriteAllBytes(tmp, data);
-            File.Move(tmp, StatePath(slot), true);
+            // 途中で失敗したり電源が切れたりしても前のデータが壊れないように、別の名前で書き切ってから入れ替える
+            Directory.CreateDirectory(dir);
+            DurableFile.Write(tmp, data);
+            File.Move(tmp, path, true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -1026,6 +1038,7 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
     private void LoadState(int slot)
     {
         if (core == null) return;
+        WaitWrite(stateWrite);
         var path = StatePath(slot);
         if (!File.Exists(path))
         {
@@ -1056,8 +1069,33 @@ public sealed unsafe class EmulatorSession : IRetroHost, IDisposable
     private void SaveSram(bool force)
     {
         if (core == null) return;
-        bool ok = sram.Write(SramPath, core.Memory(Retro.MemorySaveRam), force);
-        ok &= rtc.Write(RtcPath, core.Memory(Retro.MemoryRtc), force);
+        if (force)
+        {
+            WaitWrite(sramWrite);
+            WriteSram(SramPath, core.Memory(Retro.MemorySaveRam), RtcPath, core.Memory(Retro.MemoryRtc), true);
+            return;
+        }
+        // 遊んでいる間は、書き切るのを待つとゲームが引っかかるので、写しを別のスレッドで書く
+        if (!sramWrite.IsCompleted) return;
+        byte[] ram = core.Memory(Retro.MemorySaveRam).ToArray(), clock = core.Memory(Retro.MemoryRtc).ToArray();
+        string ramPath = SramPath, clockPath = RtcPath;
+        sramWrite = Task.Run(() => WriteSram(ramPath, ram, clockPath, clock, false));
+    }
+
+    /// <summary>書き終わるのを待つ。思わぬ失敗があっても、このあとの保存は続ける</summary>
+    private static void WaitWrite(Task write)
+    {
+        try { write.Wait(); }
+        catch (AggregateException ex) { AppLog.Write("save: " + ex.InnerException); }
+    }
+
+    /// <summary>別のスレッドで書いている途中のセーブ</summary>
+    private Task sramWrite = Task.CompletedTask;
+
+    private void WriteSram(string ramPath, ReadOnlySpan<byte> ram, string clockPath, ReadOnlySpan<byte> clock, bool force)
+    {
+        bool ok = sram.Write(ramPath, ram, force);
+        ok &= rtc.Write(clockPath, clock, force);
         // 書けないままなら、遊んでいるうちに知らせる（書けるようになるまで、保存のたびに試し直す）
         if (!ok && !saveWarned) Message?.Invoke(Loc.T("SaveWriteFailed"));
         saveWarned = !ok;

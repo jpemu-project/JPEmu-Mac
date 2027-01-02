@@ -19,51 +19,45 @@ public static class DatParser
 {
     public static List<DatEntry> Parse(string path)
     {
-        // Shift-JIS の古いDATにも対応できるよう、XML宣言の encoding に従って読む
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        using var stream = OpenDat(path);
-        using var buffered = new BufferedStream(stream);
-        var (games, isDat) = LooksLikeXml(buffered) ? ParseXml(buffered) : ParseClrMamePro(buffered);
+        // 文字コードは中身で決める（古い DAT には、宣言の無い Shift-JIS のものがある）
+        var data = ReadDat(path);
+        var (games, isDat) = LooksLikeXml(data) ? ParseXml(Text(data, TextFiles.DetectXml(data))) : ParseClrMamePro(Text(data, TextFiles.Detect(data)));
         // DAT ではないファイルを選んだときに、何も言わずに0件にしない（見出しだけで中身が0件の DAT は、そのまま受け取る）
-        return games.Count > 0 || isDat ? games : throw new InvalidDataException(Loc.T("DatNotDat"));
+        return games.Count > 0 || isDat ? games : throw Loc.Own(new InvalidDataException(Loc.T("DatNotDat")));
     }
 
-    /// <summary>DATのファイルを開く。ZIP なら中の最初の .dat / .xml を開く</summary>
-    private static Stream OpenDat(string path)
+    private static StreamReader Text(byte[] data, Encoding encoding) => new(new MemoryStream(data, false), encoding, detectEncodingFromByteOrderMarks: true);
+
+    /// <summary>DATのファイルの中身。ZIP なら中の最初の .dat / .xml</summary>
+    private static byte[] ReadDat(string path)
     {
         if (!path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-            return File.OpenRead(path);
-        var zip = ZipFile.OpenRead(path);
+            return File.ReadAllBytes(path);
+        using var zip = ZipFile.OpenRead(path);
         var entry = zip.Entries.FirstOrDefault(e => e.Name.EndsWith(".dat", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
-                    ?? throw new InvalidDataException(Loc.T("DatNotDat"));
-        // ZIP を閉じるとエントリーも読めなくなるので、メモリに写してから閉じる
+                    ?? throw Loc.Own(new InvalidDataException(Loc.T("DatNotDat")));
         var ms = new MemoryStream();
         using (var s = entry.Open()) s.CopyTo(ms);
-        zip.Dispose();
-        ms.Position = 0;
-        return ms;
+        return ms.ToArray();
     }
 
     /// <summary>先頭（BOM と空白を除く）が「&lt;」なら XML</summary>
-    private static bool LooksLikeXml(BufferedStream s)
+    private static bool LooksLikeXml(byte[] head)
     {
-        var head = new byte[64];
-        int n = s.Read(head, 0, head.Length);
-        s.Seek(0, SeekOrigin.Begin);
-        int i = 0;
+        int n = Math.Min(head.Length, 64), i = 0;
         if (n >= 3 && head[0] == 0xEF && head[1] == 0xBB && head[2] == 0xBF) i = 3;
-        else if (n >= 2 && (head[0] == 0xFF && head[1] == 0xFE || head[0] == 0xFE && head[1] == 0xFF)) return true;
+        else if (n >= 2 && (head[0] == 0xFF && head[1] == 0xFE || head[0] == 0xFE && head[1] == 0xFF)) return n >= 4 && (head[2] == '<' || head[3] == '<');
         while (i < n && (head[i] == ' ' || head[i] == '\t' || head[i] == '\r' || head[i] == '\n')) i++;
         return i < n && head[i] == '<';
     }
 
     // ---------- XML（OfflineList / Logiqx） ----------
 
-    private static (List<DatEntry> games, bool isDat) ParseXml(Stream stream)
+    private static (List<DatEntry> games, bool isDat) ParseXml(TextReader text)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null };
         XDocument doc;
-        using (var reader = XmlReader.Create(stream, settings))
+        using (var reader = XmlReader.Create(text, settings))
             doc = XDocument.Load(reader);
 
         var list = new List<DatEntry>();
@@ -161,11 +155,9 @@ public static class DatParser
 
     // ---------- clrmamepro のテキスト形式 ----------
 
-    private static (List<DatEntry> games, bool isDat) ParseClrMamePro(Stream stream)
+    private static (List<DatEntry> games, bool isDat) ParseClrMamePro(TextReader reader)
     {
-        string text;
-        using (var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
-            text = reader.ReadToEnd();
+        var text = reader.ReadToEnd();
 
         var list = new List<DatEntry>();
         var tokens = Tokenize(text).ToList();

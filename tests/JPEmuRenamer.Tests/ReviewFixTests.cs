@@ -185,6 +185,8 @@ public class LockedFileTests
     [InlineData("{")]
     public void Broken_settings_are_kept_aside_and_the_app_can_start(string json)
     {
+        // 前の正しい中身の控えがあれば、そこから戻る（Recheck224Tests）。ここでは、控えが無いとき
+        foreach (var f in new[] { "settings.json.bak", "history.json.bak" }) File.Delete(Data(f));
         File.Delete(Data("settings.json.broken"));
         File.WriteAllText(Data("settings.json"), json);
         Assert.Empty(Storage.LoadSettings().Systems);
@@ -232,9 +234,11 @@ public class LockedFileTests
     {
         Storage.SaveSettings(new AppSettings { Theme = "Dark" });
         var fs = Lock("settings.json");
-        var release = Task.Run(async () => { await Task.Delay(300); fs.Dispose(); });
+        // ほかのテストで混んでいても遅れないように、専用のスレッドで放す
+        var release = new Thread(() => { Thread.Sleep(300); fs.Dispose(); });
+        release.Start();
         Assert.Equal("Dark", Storage.LoadSettings().Theme);
-        release.Wait();
+        release.Join();
     }
 
     [Fact]

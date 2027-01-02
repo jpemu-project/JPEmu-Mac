@@ -1,0 +1,60 @@
+// JPEmu Renamer - SPDX-License-Identifier: GPL-3.0-or-later
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace JPEmuRenamer.Services;
+
+/// <summary>文字コードの分からないテキスト（古い DAT など）の読み方を決める</summary>
+public static class TextFiles
+{
+    public static Encoding ShiftJis
+    {
+        get
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding(932);
+        }
+    }
+
+    /// <summary>
+    /// 印（BOM）があればそれに従う。無ければ、UTF-8 として正しければ UTF-8、そうでなければ Shift-JIS。
+    /// ほとんどが正しい UTF-8 で一部だけ壊れているファイルは、全部が化けないように UTF-8 のまま読む
+    /// </summary>
+    public static Encoding Detect(ReadOnlySpan<byte> data)
+    {
+        if (Bom(data) is { } bom) return bom;
+        int good = 0, bad = 0;
+        while (!data.IsEmpty)
+        {
+            // 英数字は、どちらでも同じ
+            int skip = data.IndexOfAnyExceptInRange((byte)0, (byte)0x7F);
+            if (skip < 0) break;
+            data = data[skip..];
+            if (Rune.DecodeFromUtf8(data, out _, out int used) == System.Buffers.OperationStatus.Done) good++; else bad++;
+            data = data[Math.Max(1, used)..];
+        }
+        return bad == 0 || good > bad ? Encoding.UTF8 : ShiftJis;
+    }
+
+    /// <summary>XML の読み方。宣言（encoding="…"）に従い、宣言が無い・知らない名前・UTF-8 と書いてあるのに違うときは、中身から決める</summary>
+    public static Encoding DetectXml(ReadOnlySpan<byte> data)
+    {
+        if (Bom(data) is { } bom) return bom;
+        var head = Encoding.Latin1.GetString(data[..Math.Min(data.Length, 300)]);
+        var name = Regex.Match(head, @"^\s*<\?xml[^>]*?\bencoding\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase).Groups[1].Value.Trim().ToLowerInvariant();
+        // .NET の知らない、Shift-JIS の別の名前
+        if (name is "windows-31j" or "ms932" or "cp932" or "windows-932" or "x-ms932") return ShiftJis;
+        if (name.Length == 0 || name.StartsWith("utf")) return Detect(data);
+        try
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding(name);
+        }
+        catch (ArgumentException) { return Detect(data); }
+    }
+
+    private static Encoding? Bom(ReadOnlySpan<byte> d) =>
+        d.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]) ? Encoding.UTF8
+        : d.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xFE]) ? Encoding.Unicode
+        : d.StartsWith((ReadOnlySpan<byte>)[0xFE, 0xFF]) ? Encoding.BigEndianUnicode : null;
+}

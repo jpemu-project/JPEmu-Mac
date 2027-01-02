@@ -375,7 +375,7 @@ public partial class PlayWindow : AppWindow
         }
         catch (Exception ex)
         {
-            ShowOsd(ex.Message);
+            ShowOsd(Loc.Error(ex));
         }
     }
 

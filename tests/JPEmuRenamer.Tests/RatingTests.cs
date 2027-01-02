@@ -16,6 +16,7 @@ public sealed class RatingTests : IDisposable
         Directory.CreateDirectory(Storage.DataDir);
         before = File.Exists(path) ? File.ReadAllText(path) : null;
         if (File.Exists(path)) File.Delete(path);
+        File.Delete(path + ".bak");
     }
 
     public void Dispose()
@@ -23,6 +24,7 @@ public sealed class RatingTests : IDisposable
         if (before != null) File.WriteAllText(path, before);
         else if (File.Exists(path)) File.Delete(path);
         if (File.Exists(path + ".broken")) File.Delete(path + ".broken");
+        File.Delete(path + ".bak");
     }
 
     [Fact]

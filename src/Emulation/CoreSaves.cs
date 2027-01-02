@@ -57,6 +57,8 @@ public static class CoreSaves
             try
             {
                 File.Copy(src, tmp, true);
+                // 写したあとで元を消すことがあるので、書き切っておく
+                Services.DurableFile.Flush(tmp);
                 File.Move(tmp, dst, true);
                 return;
             }
