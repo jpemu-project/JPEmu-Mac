@@ -42,12 +42,12 @@ public static class TextFiles
 
     /// <summary>"préférée" は「é＋英字」の組が3つの漢字に見える。欧文のアクセント付きの字は 0xC0 以上なので、
     /// 続いた2文字の1バイト目がどちらも 0x9F 以下（かなと、よく使う漢字）で、どちらかの2バイト目が 0x80 以上のときだけ、日本語とみなす。
-    /// カタカナは2バイト目が英数字の範囲のものばかり続くことがある（「ポパイ」）ので、1バイト目が2つとも 0x83（欧文ではまず使わない ƒ）なら日本語とみなす</summary>
+    /// かなは2バイト目が英数字の範囲のものばかり続くことがある（「ポパイ」）ので、1バイト目が2つとも 0x82・0x83（欧文ではまず続かない ‚ と ƒ）なら日本語とみなす（Windows版と同じ）</summary>
     private static bool LooksJapanese(string run)
     {
         var bytes = ShiftJis.GetBytes(run);
         for (int i = 0; i + 3 < bytes.Length; i += 2)
-            if (bytes[i] == 0x83 && bytes[i + 2] == 0x83 || bytes[i] <= 0x9F && bytes[i + 2] <= 0x9F && (bytes[i + 1] >= 0x80 || bytes[i + 3] >= 0x80)) return true;
+            if ((bytes[i] is 0x82 or 0x83) && (bytes[i + 2] is 0x82 or 0x83) || bytes[i] <= 0x9F && bytes[i + 2] <= 0x9F && (bytes[i + 1] >= 0x80 || bytes[i + 3] >= 0x80)) return true;
         return false;
     }
 
