@@ -44,6 +44,17 @@ public class Recheck224Tests : IDisposable
         Assert.Equal(title, Assert.Single(DatParser.Parse(t.Zip("a.zip", "a.dat", data))).Title);
     }
 
+    [Theory]
+    [InlineData("Pokémon - Edición Roja (Spain)")]
+    [InlineData("Über Österreich – Spaß (Germany)")]
+    public void Old_western_dats_do_not_turn_into_kanji(string title)
+    {
+        using var t = new TempDir();
+        var w = TextFiles.ShiftJis is null ? null! : Encoding.GetEncoding(1252);
+        Assert.Equal(title, Assert.Single(DatParser.Parse(t.File("a.dat", w.GetBytes(Clr.Replace("テスト", "x").Replace(Title, title))))).Title);
+        Assert.Equal(title, Assert.Single(DatParser.Parse(t.File("b.dat", w.GetBytes(Xml("").Replace(Title, title))))).Title);
+    }
+
     [Fact]
     public void A_mostly_utf8_dat_stays_utf8()
     {

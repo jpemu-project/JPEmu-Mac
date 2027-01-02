@@ -17,12 +17,13 @@ public static class TextFiles
     }
 
     /// <summary>
-    /// 印（BOM）があればそれに従う。無ければ、UTF-8 として正しければ UTF-8、そうでなければ Shift-JIS。
+    /// 印（BOM）があればそれに従う。無ければ、UTF-8 として正しければ UTF-8、日本語の並びが出てくれば Shift-JIS、どちらでもなければ欧文の古い文字コード。
     /// ほとんどが正しい UTF-8 で一部だけ壊れているファイルは、全部が化けないように UTF-8 のまま読む
     /// </summary>
     public static Encoding Detect(ReadOnlySpan<byte> data)
     {
         if (Bom(data) is { } bom) return bom;
+        var all = data;
         int good = 0, bad = 0;
         while (!data.IsEmpty)
         {
@@ -33,7 +34,10 @@ public static class TextFiles
             if (Rune.DecodeFromUtf8(data, out _, out int used) == System.Buffers.OperationStatus.Done) good++; else bad++;
             data = data[Math.Max(1, used)..];
         }
-        return bad == 0 || good > bad ? Encoding.UTF8 : ShiftJis;
+        if (bad == 0 || good > bad) return Encoding.UTF8;
+        // "Pokémon" のような欧文を漢字に化けさせないように、日本語の文字が続いて出てくるときだけ Shift-JIS とみなす
+        var text = ShiftJis.GetString(all);
+        return Regex.IsMatch(text, "[\u3000-\u9FFF]{2}") && text.Count(c => c is '\uFFFD' or '\u30FB') <= bad ? ShiftJis : Encoding.GetEncoding(1252);
     }
 
     /// <summary>XML の読み方。宣言（encoding="…"）に従い、宣言が無い・知らない名前・UTF-8 と書いてあるのに違うときは、中身から決める</summary>
