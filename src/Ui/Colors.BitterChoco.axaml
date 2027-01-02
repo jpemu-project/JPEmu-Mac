@@ -146,6 +146,8 @@
     <ui:SkinSlice x:Key="SkinSideCard" />
     <ui:SkinSlice x:Key="SkinFiller" Source="BitterChoco/filler.png" CapX="40" CapY="30" Pad="4" Radius="4" />
     <ui:SkinSlice x:Key="SkinTvLogo" />
+    <TranslateTransform x:Key="TvLogoPlateShift" Y="0" />
+    <TranslateTransform x:Key="TvLogoTextShift" Y="0" />
     <ui:FooterSkin x:Key="FooterSkin" Kind="Melt" Folder="BitterChoco">
         <ui:FooterSkin.Ground>
             <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">

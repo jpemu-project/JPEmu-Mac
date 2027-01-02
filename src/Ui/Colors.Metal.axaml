@@ -156,6 +156,9 @@
     </ui:SkinSlice>
     <ui:SkinSlice x:Key="SkinFiller" />
     <ui:SkinSlice x:Key="SkinTvLogo" Source="Metal/tv-logo.png" CapX="18" Pad="6" Radius="7" />
+    <!-- テレビのロゴの、札と字を上げる量（銀の帯の真ん中に見えるように） -->
+    <TranslateTransform x:Key="TvLogoPlateShift" Y="-1.5" />
+    <TranslateTransform x:Key="TvLogoTextShift" Y="-2" />
     <ui:FooterSkin x:Key="FooterSkin" />
 
 </ResourceDictionary>

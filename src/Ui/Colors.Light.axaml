@@ -150,6 +150,8 @@
     <ui:SkinSlice x:Key="SkinSideCard" Source="Light/well.png" CapX="44" CapY="44" Pad="6" Radius="12" />
     <ui:SkinSlice x:Key="SkinFiller" />
     <ui:SkinSlice x:Key="SkinTvLogo" />
+    <TranslateTransform x:Key="TvLogoPlateShift" Y="0" />
+    <TranslateTransform x:Key="TvLogoTextShift" Y="0" />
     <ui:FooterSkin x:Key="FooterSkin" />
 
 </ResourceDictionary>

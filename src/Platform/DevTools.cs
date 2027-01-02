@@ -374,6 +374,24 @@ internal static class DevTools
                 box.Text = "";
                 break;
             }
+            case "tvlogo":
+            {
+                // テレビの下の帯を、テーマごとに大きく描いて残す（tvlogo=倍率）
+                int zoom = int.Parse(arg);
+                foreach (var theme in new[] { "Light", "Dark", "Aqua", "Metal", "BitterChoco", "StrawberryChoco", "ChinaRed" })
+                {
+                    ThemeManager.Apply(theme); await Task.Delay(400); top.UpdateLayout();
+                    foreach (var (part, file) in new[] { ("TvBox", "tv"), ("LogoBox", "logo") })
+                    {
+                        var c = window.FindControl<Control>(part)!;
+                        using var image = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize((int)c.Bounds.Width * zoom, (int)c.Bounds.Height * zoom), new Vector(96 * zoom, 96 * zoom));
+                        image.Render(c);
+                        System.IO.Directory.CreateDirectory(Out);
+                        image.Save(System.IO.Path.Combine(Out, $"{file}-{theme}.png"));
+                    }
+                }
+                break;
+            }
             case "logo":
             {
                 // ロゴが機種の欄の真ん中にあるか、上の段が窓に収まっているかを、窓の幅×言語で測る（logo=幅,幅,…:倍率）

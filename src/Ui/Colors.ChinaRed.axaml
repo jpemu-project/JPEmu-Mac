@@ -152,6 +152,8 @@
     <ui:SkinSlice x:Key="SkinSideCard" />
     <ui:SkinSlice x:Key="SkinFiller" />
     <ui:SkinSlice x:Key="SkinTvLogo" />
+    <TranslateTransform x:Key="TvLogoPlateShift" Y="0" />
+    <TranslateTransform x:Key="TvLogoTextShift" Y="0" />
     <ui:FooterSkin x:Key="FooterSkin" Kind="Meander" Folder="ChinaRed" />
 
 </ResourceDictionary>

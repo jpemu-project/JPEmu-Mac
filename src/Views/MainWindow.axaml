@@ -210,7 +210,7 @@
                     <Grid x:Name="Logo" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <!-- ロゴの札（場所を取らない） -->
                         <ui:SkinBorder Skin="{DynamicResource SkinLogo}" Margin="-14,-5,-14,-8" IsHitTestVisible="False" />
-                        <TextBlock Text="JPEmu Renamer" FontFamily="avares://JPEmuMac/Assets/Fonts/Logo#Great Vibes" FontSize="26" Foreground="{DynamicResource LogoBrush}" />
+                        <TextBlock Text="JPEmu Renamer" ClipToBounds="False" FontFamily="avares://JPEmuMac/Assets/Fonts/Logo#Great Vibes" FontSize="26" Foreground="{DynamicResource LogoBrush}" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-3">
                             <Ellipse Width="5" Height="5" Fill="#E5484D" />
                             <Ellipse Width="5" Height="5" Fill="{DynamicResource LogoDotBrush}" Margin="3,0" />
@@ -688,9 +688,9 @@
                                             <Ellipse Width="5" Height="5" Margin="0,0,6,0" Fill="{DynamicResource TvLedOffBrush}" />
                                             <Ellipse Width="5" Height="5" Fill="{DynamicResource TvLedOffBrush}" />
                                         </StackPanel>
-                                        <!-- ヘッダーのタイトルと同じ筆記体（Great Vibes） -->
-                                        <ui:SkinBorder Skin="{DynamicResource SkinTvLogo}" Width="88" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
-                                        <TextBlock Text="JPEmu" FontFamily="avares://JPEmuMac/Assets/Fonts/Logo#Great Vibes" FontSize="15" Foreground="{DynamicResource TvLogoBrush}"
+                                        <!-- ヘッダーのタイトルと同じ筆記体（Great Vibes）。J の筆の先は文字の枠からはみ出すので、枠で切らない -->
+                                        <ui:SkinBorder Skin="{DynamicResource SkinTvLogo}" RenderTransform="{DynamicResource TvLogoPlateShift}" Width="88" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                                        <TextBlock Text="JPEmu" ClipToBounds="False" FontFamily="avares://JPEmuMac/Assets/Fonts/Logo#Great Vibes" FontSize="15" Foreground="{DynamicResource TvLogoBrush}" RenderTransform="{DynamicResource TvLogoTextShift}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,1,0,0" />
                                         <Button x:Name="PreviewSaveButton" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
                                                 Padding="6,0" MinHeight="0" Height="17" MaxWidth="96" FontSize="10" IsVisible="False"
