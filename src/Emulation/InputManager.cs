@@ -113,7 +113,7 @@ public sealed class InputManager : IDisposable
         catch (Exception ex)
         {
             // SDL2 が読めなくてもキーボードは使えるようにする。黙って続けず、割り当て画面に理由を出す（#22）
-            InitError = ex.GetType().Name + ": " + ex.Message;
+            InitError = Services.Loc.Error(ex);
             AppLog.Write(ex.ToString());
         }
     }
