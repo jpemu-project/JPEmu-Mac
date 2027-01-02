@@ -37,7 +37,15 @@ public static class TextFiles
         if (bad == 0 || good > bad) return Encoding.UTF8;
         // "Pokémon" のような欧文を漢字に化けさせないように、日本語の文字が続いて出てくるときだけ Shift-JIS とみなす
         var text = ShiftJis.GetString(all);
-        return Regex.IsMatch(text, "[\u3000-\u9FFF]{2}") && text.Count(c => c is '\uFFFD' or '\u30FB') <= bad ? ShiftJis : Encoding.GetEncoding(1252);
+        return Regex.Matches(text, "[\u3000-\u9FFF]{2,}").Any(m => LooksJapanese(m.Value)) && text.Count(c => c is '\uFFFD' or '\u30FB') <= bad ? ShiftJis : Encoding.GetEncoding(1252);
+    }
+
+    /// <summary>"préférée" は「é＋英字」の組が3つの漢字に見える。2バイト目がどれも英数字の範囲なら、欧文とみなす（日本語では、そういう字ばかりが続くことはまず無い）</summary>
+    private static bool LooksJapanese(string run)
+    {
+        var bytes = ShiftJis.GetBytes(run);
+        for (int i = 1; i < bytes.Length; i += 2) if (bytes[i] >= 0x80) return true;
+        return false;
     }
 
     /// <summary>XML の読み方。宣言（encoding="…"）に従い、宣言が無い・知らない名前・UTF-8 と書いてあるのに違うときは、中身から決める</summary>

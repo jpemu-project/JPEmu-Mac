@@ -46,6 +46,7 @@ public class Recheck224Tests : IDisposable
 
     [Theory]
     [InlineData("Pokémon - Edición Roja (Spain)")]
+    [InlineData("Ma chanson préférée (France)")]
     [InlineData("Über Österreich – Spaß (Germany)")]
     public void Old_western_dats_do_not_turn_into_kanji(string title)
     {
