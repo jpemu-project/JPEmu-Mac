@@ -60,6 +60,8 @@ public class Recheck224Tests : IDisposable
 
     [Theory]
     [InlineData("三國志")]
+    [InlineData("ポパイ")]
+    [InlineData("スターゲイト")]
     [InlineData("がんばれゴエモン")]
     [InlineData("信長の野望")]
     public void Short_japanese_dats_are_still_read_as_shift_jis(string title)
