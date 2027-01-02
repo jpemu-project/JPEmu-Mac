@@ -1,16 +1,16 @@
-# JPEmu Renamer for Mac (beta)
+# JPEmu Renamer for Mac
 
 **English** — A free emulator launcher for Mac that manages, renames (by CRC32 against No-Intro / OfflineList DATs) and plays your own ROM dumps with built-in libretro cores. This is the Mac edition of [JPEmu Renamer for Windows](https://github.com/jpemu-project/JPEmu-Renamer).
 
 - **Download:** https://jpemu-project.github.io/en/#download-mac
 - **Requires:** macOS 12 or later on a Mac with Apple silicon (M1 or later). Intel Macs are not supported.
 - **First launch:** macOS blocks the app. Open it once, close the warning, then go to System Settings → Privacy & Security and click **Open Anyway**.
-- **Beta:** demanding 3D systems may not work, because OpenGL on the Mac stops at version 4.1. Sega ST-V is not supported (its core has no Mac build). Back up important ROMs and saves first.
+- **Please note:** demanding 3D systems may not work, because OpenGL on the Mac stops at version 4.1. Sega ST-V is not supported (its core has no Mac build). Back up important ROMs and saves first.
 - **Not included:** ROMs, BIOS files and cores. Cores are downloaded from libretro (buildbot.libretro.com) when you ask for them.
 
 ---
 
-自分で吸い出した ROM を **管理・リネーム・起動** まで1本で扱う、無料のエミュレーターランチャーです。[Windows 版](https://github.com/jpemu-project/JPEmu-Renamer)と同じ機能を、Mac で使えるようにしたものです（ベータ版）。
+自分で吸い出した ROM を **管理・リネーム・起動** まで1本で扱う、無料のエミュレーターランチャーです。[Windows 版](https://github.com/jpemu-project/JPEmu-Renamer)と同じ機能を、Mac で使えるようにしたものです。
 
 - ダウンロード：https://jpemu-project.github.io/#download-mac
 - 必要なもの：macOS 12 以降、Apple シリコンの Mac（M1 以降）。インテルの Mac では動きません
