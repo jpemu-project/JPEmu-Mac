@@ -52,6 +52,7 @@ public partial class CheatWindow : AppWindow
     public CheatWindow(PlayContext context, string coreName)
     {
         InitializeComponent();
+        foreach (var part in new Control[] { Root, EditPart, ButtonPart }) part.SizeChanged += (_, _) => LimitIntro();
         this.context = context;
         this.coreName = coreName;
         Title = Loc.F("CheatTitle", context.GameTitle ?? "");
@@ -196,4 +197,11 @@ public partial class CheatWindow : AppWindow
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>上の説明が長くても、一覧に見出しと2行分の高さを残す</summary>
+    private void LimitIntro()
+    {
+        const double list = 130, gaps = 12 + 14 + 14;
+        Intro.MaxHeight = Math.Max(44, Root.Bounds.Height - EditPart.Bounds.Height - ButtonPart.Bounds.Height - gaps - list);
+    }
 }

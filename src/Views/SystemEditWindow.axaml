@@ -13,12 +13,15 @@
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Background="{DynamicResource FooterBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,12">
             <DockPanel>
-                <Button x:Name="DeleteButton" DockPanel.Dock="Left" Click="OnDelete" Foreground="{DynamicResource ErrFgBrush}"
-                        Content="{Binding [Delete], Source={x:Static s:Loc.Instance}}" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button IsCancel="True" Content="{Binding [Cancel], Source={x:Static s:Loc.Instance}}" Margin="0,0,10,0" MinWidth="100" />
                     <Button IsDefault="True" Theme="{StaticResource AccentButton}" Click="OnOk" Content="{Binding [Ok], Source={x:Static s:Loc.Instance}}" MinWidth="120" />
                 </StackPanel>
+                <!-- 長い訳文のとき、「キャンセル」に重ならないように縮める -->
+                <ui:ShrinkToFit HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,10,0" MinScale="0.5">
+                    <Button x:Name="DeleteButton" Click="OnDelete" Foreground="{DynamicResource ErrFgBrush}"
+                            Content="{Binding [Delete], Source={x:Static s:Loc.Instance}}" />
+                </ui:ShrinkToFit>
             </DockPanel>
         </Border>
 
